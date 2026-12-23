@@ -473,6 +473,7 @@ export const ui = {
     on: 'On',
     off: 'Off',
     sound: { label: 'Sound', help: 'Music and effects. Better with headphones.' },
+    volume: { label: 'Volume' },
     calmClock: { label: 'Calm clock', help: 'Twice the time, and no eyes.' },
     reducedMotion: { label: 'Reduced motion', help: 'Fades instead of falling. No shaking.' },
     quality: { label: 'Quality', help: 'Turn it down if your fan comes on.' },

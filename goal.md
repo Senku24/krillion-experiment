@@ -48,7 +48,7 @@ Points are flat per tier on purpose. Finer numbers would claim precision we do n
 2. **Fall**: camera goes under and follows the spark. Motes stream up. Strata facts pass by.
 3. **Prompt**: the world slows and a resident may drift in. Eyes open in the dark as time runs out and turn towards the text caret. One 0-1 tension value drives eyes, heartbeat, music, vignette and light, across all 25 s rather than the last 5.
 4. **Release**: the typed word breaks into glowing particles and falls with the spark.
-5. **Reveal**: lights drop. Tier lines rise past, each one higher in pitch. The word takes the colour of each line it crosses, so the result is never given away early. It slows near a line, then breaks through or does not. Travel time 2.6 to 5 s; deeper means faster, not just longer. Tap skips after the first dive.
+5. **Reveal**: lights drop. Tier lines rise past, each one higher in pitch. The word takes the colour of each line it crosses, so the result is never given away early. It slows near a line, then breaks through or does not. Travel time 2.6 to 5 s; deeper means faster, not just longer. Tap or any key skips it.
 6. **Landing**: shock ring, chord, tier name, points, one dry line. OVERFIT and LONGTAIL each get their own performance. LONGTAIL: withhold, hold in silence, then pay out.
 7. **What you could have said**: two obvious answers and two deep ones for that prompt.
 8. **End**: what found you, by final depth. Score, seven marks, streak, share, answer sheet, time to next dive.
@@ -81,7 +81,7 @@ Told in three thin layers, none of them blocking play: strata facts (real AI his
 - Vite, TypeScript (strict), vanilla DOM, hand-written WebGL2 kit in `src/gl`. Zero runtime dependencies.
 - **Gate**: if the kit does not produce a good bloomed frame quickly, switch to three.js.
 - Creatures are GLSL functions drawn by three primitives: `surface`, `strands`, `motes`.
-- Budgets: JS under 150 KB gzipped, first load under 400 KB, 60 fps on a mid-range laptop, 30+ fps on a mid-range phone via adaptive resolution. Pause when hidden.
+- Budgets: code under 100 KB gzipped, the prompt bank under 200 KB (data, fetched after first paint, so a dive never waits on the network), first load under 400 KB in all, 60 fps on a mid-range laptop, 30+ fps on a mid-range phone via adaptive resolution. Pause when hidden.
 - WebGL2 missing or context lost: a readable static backdrop, and the game still plays.
 - Security: static site, strict CSP, no inline script, no third-party requests, user text only ever enters the DOM through `textContent`.
 
@@ -130,9 +130,9 @@ Accounts, server, leaderboards, real crowd rarity, multiplayer, endless mode, be
 ## 10. Milestones
 
 - [x] Research, council, plan
-- [ ] M1 First frame: kit, post chain, spark, Blossom
-- [ ] M2 Playable dive: rules, matcher, UI, reveal
-- [ ] M3 Four zones, five creatures, eyes, word particles
+- [x] M1 First frame: kit, post chain, spark, Blossom
+- [x] M2 Playable dive: rules, matcher, UI, reveal
+- [x] M3 Four zones, five creatures, eyes, word particles
 - [ ] M4 Prompt bank, facts, logs
 - [ ] M5 Music and effects
 - [ ] M6 Accessibility, performance, SEO, tests, review, merge to `main`

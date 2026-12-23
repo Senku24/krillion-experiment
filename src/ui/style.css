@@ -176,10 +176,11 @@ dialog.sheet::backdrop { background: rgb(4 8 11 / 0.45); }
 .setting b { display: block; font-weight: 500; font-size: 1.125rem; }
 .setting small { display: block; font-size: 0.9375rem; color: var(--soft); }
 .setting select { min-height: 44px; padding: 0 0.5rem; background: var(--ink); border: 1px solid var(--hair); border-radius: 3px; }
-.setting input { appearance: none; flex: none; width: 52px; height: 30px; margin: 7px 0; border: 1px solid var(--soft); border-radius: 15px; cursor: pointer; }
-.setting input::before { content: ''; display: block; width: 20px; height: 20px; margin: 4px; border-radius: 50%; background: var(--soft); transition: transform 0.15s; }
-.setting input:checked { background: var(--ember); border-color: var(--ember); }
-.setting input:checked::before { transform: translateX(22px); background: var(--ink); }
+.setting [type='range'] { width: 9rem; height: 44px; accent-color: var(--ember); cursor: pointer; }
+.setting [type='checkbox'] { appearance: none; flex: none; width: 52px; height: 30px; margin: 7px 0; border: 1px solid var(--soft); border-radius: 15px; cursor: pointer; }
+.setting [type='checkbox']::before { content: ''; display: block; width: 20px; height: 20px; margin: 4px; border-radius: 50%; background: var(--soft); transition: transform 0.15s; }
+.setting :checked { background: var(--ember); border-color: var(--ember); }
+.setting :checked::before { transform: translateX(22px); background: var(--ink); }
 
 /* ---- no WebGL ---- */
 .flat { background: #04141a; transition: background 1.5s; }

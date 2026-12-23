@@ -65,6 +65,12 @@ export function openLogs(host: SheetHost): void {
   ]);
 }
 
+const slide = (label: string, value: number, change: (value: number) => void): HTMLElement => {
+  const input = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(value) });
+  input.addEventListener('input', () => change(Number(input.value)));
+  return h('label', { class: 'setting' }, h('b', {}, label), input);
+};
+
 export function openSettings(host: SheetHost): void {
   const { store } = host, copy = ui.settings;
   openSheet(copy.heading, host, () => {
@@ -90,6 +96,7 @@ export function openSettings(host: SheetHost): void {
     });
     return [
       toggle(copy.sound, !s.muted, (on) => save({ muted: !on })),
+      slide(copy.volume.label, s.volume, (volume) => save({ volume })),
       toggle(copy.calmClock, s.calm, (calm) => save({ calm })),
       toggle(copy.reducedMotion, still, (on) => save({ reducedMotion: on ? 'on' : 'off' })),
       toggle(copy.light, s.bright, (bright) => save({ bright })),
