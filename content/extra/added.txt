@@ -67,3 +67,5 @@ uncommon: UX designer|UI designer|product designer
 uncommon: null pointer|null pointer exception|null
 # haunted-house
 uncommon: old doll|doll
+# disease
+likely: diarrhoea|diarrhea|the runs

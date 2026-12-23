@@ -121,28 +121,38 @@ function withoutCategory(generic: Set<string>, typed: string): string[] {
   return out;
 }
 
-const known = new WeakMap<Prompt, Map<string, Answer>>();
+interface Keys {
+  all: Map<string, Answer>;
+  /** The ones a misspelling may land on. An ordinary word is rarely a slip for something obscure: "chair" is not char, nor "happy" Happa. */
+  typos: [string, Answer][];
+}
+const known = new WeakMap<Prompt, Keys>();
 
 /** Every accepted key of a prompt, best known first. Made once, and it takes a moment: the wide lists run to thousands. */
-export function keysOf(prompt: Prompt): Map<string, Answer> {
+export function keysOf(prompt: Prompt): Keys {
   let keys = known.get(prompt);
   if (keys) return keys;
-  keys = new Map();
-  for (const answer of prompt.answers) for (const name of [answer.text, ...answer.aliases]) keys.set(normalise(name), answer);
+  const all = new Map<string, Answer>();
+  for (const answer of prompt.answers) for (const name of [answer.text, ...answer.aliases]) all.set(normalise(name), answer);
+  const typos = [...all];
   for (const answer of prompt.wide) {
+    const famous = answer.tier === 'obvious' || answer.tier === 'likely';
     for (const name of [answer.text, ...answer.aliases]) {
       const key = normalise(name);
+      if (all.has(key)) continue;
       // Synonyms in the wide lists come from data, so the player gets back the name they used.
-      if (!keys.has(key)) keys.set(key, { text: name, tier: answer.tier, aliases: [] });
+      const own = { text: name, tier: answer.tier, aliases: [] };
+      all.set(key, own);
+      if (key.length >= (famous ? 6 : 9)) typos.push([key, own]);
     }
   }
   // "hindsight" is hindsight bias, and "elbrus" Mount Elbrus, unless they are answers in their own right
   const generic = categoryOf(prompt.text);
-  for (const answer of new Set(keys.values())) {
-    if (!answer.text.includes(' ')) continue;
-    for (const short of withoutCategory(generic, answer.text)) if (short.length > 2 && !keys.has(short)) keys.set(short, answer);
+  for (const answer of new Set(all.values())) {
+    if (!answer.text.includes(' ') || answer.text.includes(' of ')) continue;
+    for (const short of withoutCategory(generic, answer.text)) if (short.length > 2 && !all.has(short)) all.set(short, answer);
   }
-  known.set(prompt, keys);
+  known.set(prompt, (keys = { all, typos }));
   return keys;
 }
 
@@ -166,7 +176,7 @@ function headOf(typed: string, keys: Map<string, Answer>): Answer | undefined {
 export function grade(prompt: Prompt, typed: string, used: readonly string[]): Grade {
   const input = normalise(typed);
   if (!input) return { kind: 'unknown' };
-  const keys = keysOf(prompt);
+  const { all: keys, typos } = keysOf(prompt);
 
   const forms = [input, ...singulars(input)];
   let answer = forms.map((f) => keys.get(f)).find((a) => a !== undefined);
@@ -179,8 +189,8 @@ export function grade(prompt: Prompt, typed: string, used: readonly string[]): G
 
   if (!answer) {
     let best = Infinity;
-    // Keys run from best known to least, so of two equally close ones the first is the likelier.
-    for (const [key, candidate] of keys) {
+    // They run from best known to least, so of two equally close ones the first is the likelier.
+    for (const [key, candidate] of typos) {
       const d = Math.min(...forms.map((f) => typoDistance(f, key)));
       if (d < best) [best, answer] = [d, candidate];
     }

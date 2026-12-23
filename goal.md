@@ -82,7 +82,7 @@ Told in three thin layers, none of them blocking play: strata facts (real AI his
 - Vite, TypeScript (strict), vanilla DOM, hand-written WebGL2 kit in `src/gl`. Zero runtime dependencies.
 - **Gate**: if the kit does not produce a good bloomed frame quickly, switch to three.js.
 - Creatures are GLSL functions drawn by three primitives: `surface`, `strands`, `motes`.
-- Budgets: code under 100 KB gzipped, one answer file per prompt, under 60 KB gzipped each (the next dive's seven are fetched while the title or result is up, so a dive rarely waits), first load under 400 KB in all, 60 fps on a mid-range laptop, 30+ fps on a mid-range phone via adaptive resolution. Pause when hidden.
+- Budgets: code under 100 KB gzipped, one answer file per prompt, under 65 KB gzipped each (the next dive's seven are fetched while the title or result is up, so a dive rarely waits), first load under 400 KB in all, 60 fps on a mid-range laptop, 30+ fps on a mid-range phone via adaptive resolution. Pause when hidden.
 - WebGL2 missing or context lost: a readable static backdrop, and the game still plays.
 - Security: static site, strict CSP, no inline script, no third-party requests, user text only ever enters the DOM through `textContent`.
 
