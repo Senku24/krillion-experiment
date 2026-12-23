@@ -8,6 +8,7 @@ import { index, load } from '../content/bank';
 import { dailyCode, dayNumber, deal, decode, msToNextDive, remember } from '../game/deal';
 import * as dive from '../game/dive';
 import type { DiveState } from '../game/dive';
+import { keysOf } from '../game/match';
 import { shareText } from '../game/share';
 import type { Settings, Store } from '../game/store';
 import { KM_PER_POINT, ROUNDS, TIERS, tier, type Mark, type Prompt, type TierId } from '../game/types';
@@ -304,6 +305,7 @@ export class App implements SheetHost {
     input.focus({ preventScroll: true });
     this.world.hover(UNDER + km);
     this.sound.cue('preview');
+    setTimeout(() => keysOf(prompt), 400); // now, while nobody is typing, rather than on the first answer
     if (state.round > 0) {
       const id = residentAt(km, state.round);
       this.world.invite(id);

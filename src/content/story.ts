@@ -481,7 +481,7 @@ export const ui = {
     reducedMotion: { label: 'Reduced motion', help: 'Fades instead of falling. No shaking.' },
     quality: { label: 'Quality', help: 'Turn it down if your fan comes on.' },
     qualityOptions: { auto: 'Auto', low: 'Low', high: 'High' },
-    light: { label: 'Light', help: "Brightens the picture if it's too dark to see." },
+    light: { label: 'Brighter picture', help: "For when it's too dark to see." },
     avatar: { label: 'Your light', help: 'Who falls, and what colour the water is around it.' },
     reset: { label: 'Erase progress', help: 'Deletes your streak, dives and logs from this browser.' },
     resetConfirm: "Erase everything? You can't undo this.",

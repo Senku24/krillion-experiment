@@ -93,12 +93,17 @@ const CATEGORY: Record<string, readonly string[]> = {
   dance: ['dancing'],
 };
 
-/** `typed` without category words at either end ("river thames", "salsa dance"), fewest dropped first. */
-function withoutCategory(text: string, typed: string): string[] {
+/** The words of a prompt that name its category: river, lake, mount. */
+function categoryOf(text: string): Set<string> {
   const generic = new Set(['of']);
   for (const word of text.split(/[^\p{L}]+/u).map(normalise)) {
     if (word.length > 2 && word !== 'name') [word, ...(CATEGORY[word] ?? [])].forEach((w) => generic.add(w));
   }
+  return generic;
+}
+
+/** `typed` without category words at either end ("river thames", "salsa dance"), fewest dropped first. */
+function withoutCategory(generic: Set<string>, typed: string): string[] {
   const words = typed.trim().split(/\s+/);
   const isGeneric = (word = '') => [normalise(word), ...singulars(normalise(word))].some((w) => generic.has(w));
   if (normalise(words[0]!) === 'the') words.shift();
@@ -118,8 +123,8 @@ function withoutCategory(text: string, typed: string): string[] {
 
 const known = new WeakMap<Prompt, Map<string, Answer>>();
 
-/** Every accepted key of a prompt, best known first. Made once: the wide lists run to thousands. */
-function keysOf(prompt: Prompt): Map<string, Answer> {
+/** Every accepted key of a prompt, best known first. Made once, and it takes a moment: the wide lists run to thousands. */
+export function keysOf(prompt: Prompt): Map<string, Answer> {
   let keys = known.get(prompt);
   if (keys) return keys;
   keys = new Map();
@@ -130,6 +135,12 @@ function keysOf(prompt: Prompt): Map<string, Answer> {
       // Synonyms in the wide lists come from data, so the player gets back the name they used.
       if (!keys.has(key)) keys.set(key, { text: name, tier: answer.tier, aliases: [] });
     }
+  }
+  // "hindsight" is hindsight bias, and "elbrus" Mount Elbrus, unless they are answers in their own right
+  const generic = categoryOf(prompt.text);
+  for (const answer of new Set(keys.values())) {
+    if (!answer.text.includes(' ')) continue;
+    for (const short of withoutCategory(generic, answer.text)) if (short.length > 2 && !keys.has(short)) keys.set(short, answer);
   }
   known.set(prompt, keys);
   return keys;
@@ -164,7 +175,7 @@ export function grade(prompt: Prompt, typed: string, used: readonly string[]): G
 
   let corrected = false;
   // Exact only, and ahead of typos: "mount elbrus" is Elbrus, not a misspelling of Mount Elbert.
-  answer ??= withoutCategory(prompt.text, typed).map((f) => keys.get(f)).find((a) => a !== undefined);
+  answer ??= withoutCategory(categoryOf(prompt.text), typed).map((f) => keys.get(f)).find((a) => a !== undefined);
 
   if (!answer) {
     let best = Infinity;

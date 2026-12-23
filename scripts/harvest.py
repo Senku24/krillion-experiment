@@ -12,13 +12,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / 'content/data'
-PLAIN = re.compile(r"^[A-Za-z\u00c0-\u024f0-9 '\-.,&!?+#/():\"%°]+$")
+PLAIN = re.compile(r"^[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f0-9 '\-.,&!?+#/():\"%°]+$")
 TIERS = ['likely', 'uncommon', 'rare', 'strange']
 BLOCKED = re.compile(r'\b(nigg\w*|negro\w*|fag\w*|dyke|tranny|spic|kike|chink|gook|wog|coon|darky|darkie|paki|retard\w*|whore|slut|hooker|rap(e|ist)|incest|paedophil\w*|pedophil\w*|genocide|holocaust|cunt|fuck\w*|shit\w*|porn\w*|dildo|penis|vagina|clitoris|orgasm|hitler|suicide)\b', re.I)
 
 
 def usable(name: str) -> bool:
-    return 1 < len(name) <= 44 and bool(PLAIN.match(name)) and not BLOCKED.search(name) and not re.match(r'^(Q\d+|[\d\W]+)$', name)
+    return 1 < len(name) <= 44 and bool(PLAIN.match(name)) and not BLOCKED.search(name) and not re.match(r'^(Q\d+|[\d\W]+)$|.* at the \d{4}', name)
 
 
 def write(path: Path, found: dict) -> None:
@@ -29,7 +29,7 @@ def write(path: Path, found: dict) -> None:
             f.write(f'# {prompt}\n')
             for tier in TIERS:
                 if tiers.get(tier):
-                    f.write(f"{tier}: {'; '.join('|'.join(names) for names in tiers[tier])}\n")
+                    f.write(f"{tier}: {'; '.join('|'.join(filter(usable, names)) for names in tiers[tier] if usable(names[0]))}\n")
     print(path.name, sum(len(t) for p in found.values() for t in p.values()), 'answers,', path.stat().st_size // 1024, 'KB')
 
 
@@ -46,6 +46,10 @@ def of(*classes):
 def a(*classes):
     """Direct instances only: for classes too big to walk."""
     return '', ' UNION '.join(f'{{ ?item wdt:P31 wd:{c} }}' for c in classes)
+
+def near(*classes):
+    """Instances and direct kinds only: for classes whose tree runs away."""
+    return '', ' UNION '.join(f'{{ ?item wdt:P31|wdt:P279 wd:{c} }}' for c in classes)
 
 def who(*jobs):
     return '', ' UNION '.join(f'{{ ?item wdt:P106 wd:{c} }}' for c in jobs)
@@ -70,15 +74,15 @@ WIKIDATA = {
     'mammal': (taxon('Q7377'), 38, 1300), 'dinosaur': (taxon('Q430'), 12, 1100),
     'extinct-animal': (('', '?item wdt:P141 wd:Q237350.'), 14, 500), 'australian-animal': (('', '?item wdt:P183 wd:Q408.'), 12, 500),
     'dog-breed': (of('Q39367'), 3, 900), 'cat-breed': (of('Q43577'), 3, 200), 'horse-breed': (of('Q1160573'), 3, 600), 'mushroom': (taxon('Q764'), 20, 500),
-    'musical-instrument': (of('Q34379'), 5, 1100), 'job': (of('Q28640', 'Q12737077'), 14, 1500), 'sport': (of('Q31629', 'Q349'), 8, 700), 'table-game': (of('Q131436', 'Q142714', 'Q1191150'), 3, 1100),
+    'musical-instrument': (of('Q34379'), 5, 1100), 'job': (near('Q28640', 'Q12737077'), 8, 1500), 'sport': (of('Q31629', 'Q349'), 8, 700), 'table-game': (of('Q131436', 'Q142714', 'Q1191150'), 3, 1100),
     'dance': (of('Q107357104', 'Q11639'), 5, 700), 'music-genre': (of('Q188451'), 7, 1300), 'festival': (of('Q1445650', 'Q132241'), 8, 1300),
     'novel': (a('Q8261', 'Q7725634', 'Q47461344', 'Q1667921', 'Q277759'), 14, 2200), 'author': (who('Q36180', 'Q6625963', 'Q49757', 'Q214917'), 42, 2600),
     'band': (a('Q215380', 'Q5741069', 'Q216337', 'Q641066', 'Q9212979'), 18, 2400), 'singer': (who('Q177220', 'Q2252262', 'Q488205', 'Q2865819'), 38, 2600), 'video-game': (a('Q7889', 'Q7058673'), 12, 2600),
     'tv-show': (a('Q5398426', 'Q581714', 'Q117467246', 'Q1259759', 'Q63952888', 'Q15416'), 18, 2600), 'cartoon-character': (of('Q15711870', 'Q1114461', 'Q87576284', 'Q80447738'), 8, 1800),
-    'artist': (who('Q1028181', 'Q1281618', 'Q483501', 'Q33231', 'Q644687'), 28, 2200), 'car-make': (of('Q786820', 'Q936518', 'Q1752459'), 5, 900), 'company': (of('Q4830453', 'Q431289'), 32, 2200),
+    'artist': (who('Q1028181', 'Q1281618', 'Q483501', 'Q33231', 'Q644687'), 28, 2200), 'car-make': (of('Q786820', 'Q936518', 'Q1752459'), 5, 900), 'company': (a('Q4830453', 'Q6881511', 'Q891723', 'Q431289', 'Q783794', 'Q167270', 'Q46970', 'Q507619'), 24, 2400),
     'superhero': (role('Q188784', 'Q63998451'), 3, 1000),
-    'school-subject': (of('Q11862829', 'Q336', 'Q2465832'), 22, 900), 'science-field': (of('Q11862829', 'Q336', 'Q2465832'), 12, 1400),
-    'capital-city': (('', '?s wdt:P31 wd:Q3624078; wdt:P36 ?item.'), 5, 400), 'river': (a('Q4022'), 22, 2200), 'language': (of('Q34770', 'Q33742'), 16, 2200), 'currency': (of('Q8142'), 5, 700),
+    'school-subject': (near('Q11862829', 'Q336', 'Q2465832', 'Q4671286', 'Q1936384'), 22, 900), 'science-field': (near('Q11862829', 'Q336', 'Q2465832', 'Q4671286', 'Q1936384'), 12, 1400),
+    'colour': (a('Q1075'), 1, 600), 'capital-city': (('', '?s wdt:P31 wd:Q3624078; wdt:P36 ?item.'), 5, 400), 'river': (a('Q4022'), 22, 2200), 'language': (of('Q34770', 'Q33742'), 16, 2200), 'currency': (of('Q8142'), 5, 700),
     'country': (a('Q6256', 'Q3624078', 'Q3024240', 'Q15634554', 'Q1763527', 'Q46395'), 14, 900), 'coastal-country': (('', '?item wdt:P31 wd:Q3624078. MINUS { ?item wdt:P31 wd:Q123480. }'), 5, 300),
     'city': (a('Q515', 'Q1549591', 'Q1637706', 'Q3957', 'Q1093829', 'Q200250', 'Q5119', 'Q174844', 'Q1520223', 'Q51929311'), 48, 4500), 'lake': (of('Q23397'), 12, 1300), 'sea': (of('Q165', 'Q9430', 'Q1322134', 'Q39594', 'Q37901'), 12, 1100),
     'island': (a('Q23442', 'Q33837', 'Q42523', 'Q1402592'), 20, 2000), 'mountain': (a('Q8502', 'Q8072', 'Q207326', 'Q159954', 'Q169358', 'Q130003'), 14, 2200),

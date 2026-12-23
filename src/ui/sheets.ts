@@ -95,13 +95,13 @@ export function openSettings(host: SheetHost): void {
       location.reload();
     });
     return [
+      pick(copy.avatar, s.avatar, Object.entries(LIGHTS).map(([id, l]) => [id, l.name] as const), (avatar) => save({ avatar })),
       toggle(copy.sound, !s.muted, (on) => save({ muted: !on })),
       slide(copy.volume.label, s.volume, (volume) => save({ volume })),
       toggle(copy.calmClock, s.calm, (calm) => save({ calm })),
       toggle(copy.reducedMotion, still, (on) => save({ reducedMotion: on ? 'on' : 'off' })),
       toggle(copy.light, s.bright, (bright) => save({ bright })),
       pick(copy.quality, s.quality, [['auto', copy.qualityOptions.auto], ['low', copy.qualityOptions.low], ['high', copy.qualityOptions.high]], (quality) => save({ quality })),
-      pick(copy.avatar, s.avatar, Object.entries(LIGHTS).map(([id, l]) => [id, l.name] as const), (avatar) => save({ avatar })),
       h('div', { class: 'setting' }, h('span', {}, erase, h('small', {}, copy.reset.help))),
     ];
   });

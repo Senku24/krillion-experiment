@@ -1,0 +1,69 @@
+# kitchen-thing
+rare: sink plunger|plunger
+# breakfast
+rare: nothing|nothing at all|i skip it|skip breakfast
+# footwear
+uncommon: Air Max|Nike Air Max|air maxes
+# rainforest
+likely: rain|rainfall
+rare: uncontacted tribe|tribe
+# hobby
+uncommon: doomscrolling|scrolling|scrolling on my phone
+# has-a-battery
+uncommon: vibrator
+# made-of-metal
+rare: Iron Man suit|iron man's suit
+# makes-noise
+uncommon: neighbour|neighbor|my neighbours|noisy neighbours
+# floats
+rare: dead body|corpse|body
+# round
+likely: eyeball|eye
+# cold
+rare: ex|my ex|my ex's heart
+# shape
+strange: banana shape|banana
+# underground
+rare: Teenage Mutant Ninja Turtles|ninja turtles|ninja turtle
+# poisonous
+uncommon: toxic waste|nuclear waste
+rare: ex|my ex|toxic relationship
+# disaster
+rare: life|my life|my love life
+# smells-bad
+rare: brother|my brother|little brother
+# emotion
+uncommon: horny|horniness|aroused|turned on
+# pirate-ship
+uncommon: Johnny Depp|Jack Sparrow|Captain Jack Sparrow
+# fictional-ai
+uncommon: M3GAN|megan
+# fictional-planet
+uncommon: Death Star
+# fictional-alien
+uncommon: Jaadu|jadoo; PK
+# website-app
+uncommon: Pornhub
+# city
+uncommon: Thrissur|trichur
+# deity
+uncommon: Flying Spaghetti Monster
+# cognitive-bias
+uncommon: placebo effect|placebo
+# paradox
+uncommon: simulation hypothesis|simulation theory|are we in a simulation|simulation argument
+rare: Pinocchio paradox|pinocchio
+# invention
+uncommon: contraception|birth control|contraceptive pill
+# disaster
+uncommon: train derailment
+# plugs-in
+uncommon: guitar amp|amp; air freshener|plug in air freshener|glade plug in
+# glows
+rare: skin|my skin
+# job
+uncommon: UX designer|UI designer|product designer
+# computing-term
+uncommon: null pointer|null pointer exception|null
+# haunted-house
+uncommon: old doll|doll
