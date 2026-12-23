@@ -90,7 +90,8 @@ export class Stage {
   private body = mat4.create();
   private eye: Vec3 = [0, 0, 9];
   private heroAt: Vec3 = [0, 0, 0];
-  private fallen = 0;
+  /** Units fallen; the scenery repeats on it. */
+  fallen = 0;
   private speed = 0;
   private rush = 0;
   private time = 0;
@@ -107,8 +108,11 @@ export class Stage {
   private guest: { id: ResidentId; fade: number; target: number; age: number; side: number; close: boolean; mood: number } | null = null;
   private shade = 1;
   private shadeTarget = 0;
+  private aimAt = [0.5, 0.42];
+  private aimNow = [0.5, 0.42];
   private css = { width: 1, height: 1, ratio: 1 };
   private scale = 1;
+  private samples = -1;
   private slow = 0;
   private quick = 0;
   private raf = 0;
@@ -155,6 +159,9 @@ export class Stage {
     this.wordState.fade = 0;
     this.lineFade = 0;
   }
+
+  /** Where on screen the light should sit: 0..1 from the left and the top. */
+  aim(x: number, y: number): void { this.aimAt = [x, y]; }
 
   setTension(v: number): void { this.targetTension = v; }
 
@@ -204,7 +211,7 @@ export class Stage {
       this.raf = requestAnimationFrame(loop);
       const dt = (now - this.last) / 1000;
       this.last = now;
-      if (this.device.gl.isContextLost()) return;
+      if (this.device.gl.isContextLost()) return this.blind(Math.min(dt, 0.05));
       this.govern(dt);
       this.render(Math.min(dt, 0.05));
       this.queue.shift()?.();
@@ -217,17 +224,25 @@ export class Stage {
     this.raf = 0;
   }
 
+  configure(patch: Partial<StageOptions>): void {
+    Object.assign(this.options, patch);
+    this.hero.avatar = this.options.avatar;
+    if ('quality' in patch) { this.scale = 1; this.resize(this.css.width, this.css.height, this.css.ratio); }
+  }
+
   resize(width: number, height: number, ratio: number): void {
     this.css = { width, height, ratio };
     const low = this.options.quality === 'low';
+    const samples = low ? 0 : PHONE ? 2 : 4;
     const budget = this.options.quality === 'high' ? 3.6e6 : low ? 0.7e6 : PHONE ? 1.35e6 : 2.4e6;
     const fit = Math.min(ratio, low ? 1 : 2, Math.sqrt(budget / (width * height))) * this.scale;
     const w = Math.max(2, Math.round(width * fit)), h = Math.max(2, Math.round(height * fit));
     const { canvas } = this.device;
-    if (this.scene && canvas.width === w && canvas.height === h) return;
+    if (this.scene && canvas.width === w && canvas.height === h && this.samples === samples) return;
+    this.samples = samples;
     canvas.width = w; canvas.height = h;
     this.scene?.dispose();
-    this.scene = this.device.target(w, h, { depth: true, samples: low ? 0 : PHONE ? 2 : 4 });
+    this.scene = this.device.target(w, h, { depth: true, samples });
     this.post.resize(w, h);
     this.frame.resolution(w, h);
   }
@@ -277,7 +292,7 @@ export class Stage {
     if (r.tier === 'overfit') {
       // sinks like something good, hangs, then bobs back up
       points = x < 0.52 ? OVERFIT_PEAK * this.fallCurve(x / 0.52) : x < 0.66 ? OVERFIT_PEAK : lerp(OVERFIT_PEAK, r.points, ease.inOut((x - 0.66) / 0.34));
-      if (x >= 0.56 && r.crossed < 9) { r.crossed = 9; this.events.twist('overfit'); }
+      if (x >= 0.62 && r.crossed < 9) { r.crossed = 9; this.events.twist('overfit'); }
       if (x > 0.6) { this.lineLit = this.lineLit.map((v) => damp(v, 0, 6, dt)); w.tint = w.tint.map((v, i) => damp(v, TIER_TONES.overfit[i]!, 5, dt)); }
     } else points = r.points * this.fallCurve(x);
     this.progress = points * UNITS_PER_POINT;
@@ -293,7 +308,7 @@ export class Stage {
       this.events.line(i);
     }
     // the jackpot is withheld: everything stops, and it is quiet
-    const hold = r.tier === 'longtail' && !this.options.reduced ? 1.25 : 0;
+    const hold = r.tier === 'longtail' && !this.options.reduced ? 1 : 0;
     if (x >= 1 && hold && r.crossed < 9) { r.crossed = 9; this.events.twist('longtail'); this.targetLight = 0; this.invite('longtail', true); }
     if (hold && x >= 1) { this.lineFade = damp(this.lineFade, 0, 5, dt); if (this.guest) this.guest.mood = clamp((r.t - GATHER - D) / hold); }
     if (x >= 1 && r.t >= GATHER + D + hold) {
@@ -305,6 +320,13 @@ export class Stage {
       this.events.land(r.tier);
       r.resolve();
     }
+  }
+
+  /** The picture is gone; the fall still has to land. */
+  private blind(dt: number): void {
+    this.stepReveal(dt);
+    if (!this.reveal) this.km = this.targetKm;
+    this.onFrame?.(dt);
   }
 
   render(dt: number): void {
@@ -348,6 +370,12 @@ export class Stage {
     mat4.view(frame.view, this.eye, Math.sin(t * 0.11) * 0.02 * sway + Math.sin(t * 53) * shake, pitch, Math.sin(t * 0.17) * 0.008 * sway);
     mat4.perspective(this.proj, fov, aspect, 0.1, 160);
     mat4.multiply(frame.viewProj, this.proj, frame.view);
+    // slide the picture inside the window, so the light clears whatever the page puts over it
+    for (let i = 0; i < 2; i++) this.aimNow[i] = damp(this.aimNow[i]!, this.aimAt[i]!, 3, dt);
+    const rest = project(frame.viewProj, [0, 0, 0]);
+    const shift = [this.aimNow[0]! * 2 - 1 - rest.x, (1 - this.aimNow[1]! * 2 - rest.y) * under] as const;
+    this.proj[8] = -shift[0]; this.proj[9] = -shift[1];
+    mat4.multiply(frame.viewProj, this.proj, frame.view);
     frame.cam.set([...this.eye, t]);
     this.heroAt = [Math.sin(t * 0.6) * 0.07, Math.sin(t * 0.83) * 0.1 - this.fast * 0.45 * sway, 0];
     const glow = Math.max(0.12, this.power * (0.92 + 0.08 * Math.sin(t * 1.7)) + this.flash * 0.8 + beat * 0.25);
@@ -365,7 +393,7 @@ export class Stage {
     this.scene.bind();
     device.setDepth(true, true);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    this.backdrop.draw(sea, this.fallen, 1 - this.light, smooth(3, 4, this.zone));
+    this.backdrop.draw(sea, this.fallen, 1 - this.light, smooth(3, 4, this.zone), shift);
     if (under > 0) this.scenery?.draw(this.zone, this.fallen, options.quality === 'low');
     this.drawGuest(dt, aspect);
     this.eyes?.draw(this.tension * under, t);
@@ -390,7 +418,7 @@ export class Stage {
     const tall = aspect < 0.8, t = this.time, come = ease.out(clamp(g.age / 7));
     if (g.id === 'longtail' && this.reveal === null) g.mood = damp(g.mood, g.close ? 0.7 : 0.15, 0.5, dt);
     let at: Vec3, yaw = Math.sin(t * 0.13) * 0.3, pitch = 0.1, roll = Math.sin(t * 0.23) * 0.1, size = 1;
-    const x = g.side * (tall ? 0.9 : 4.3);
+    const x = tall ? 0.9 * g.side : 4.3;
     switch (g.id) {
       case 'blossom':
         // tipped towards us, so the knot on the crown reads
@@ -404,7 +432,7 @@ export class Stage {
         yaw = g.side > 0 ? 0.28 : Math.PI - 0.28; roll = 0; pitch = Math.sin(t * 0.1) * 0.06; size = g.close ? 1.35 : 1.5;
         break;
       case 'twins':
-        at = g.close ? [0, 2.4, -3] : [x, tall ? 3.3 : 1.5, -4 - (1 - come) * 8]; size = g.close ? 1.8 : 1.6;
+        at = g.close ? [0, 2.7, -3] : [x, tall ? 3.3 : 1.5, -4 - (1 - come) * 8]; size = g.close ? 1.8 : 1.6;
         break;
       case 'ring':
         at = g.close ? [0, 2.6, -5] : [x * 1.15, tall ? 4 : 1.9, -7 - (1 - come) * 10]; yaw = roll = 0; pitch = 0; size = g.close ? 1.7 : 1.6;

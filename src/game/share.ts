@@ -8,5 +8,5 @@ export const GLYPHS: Record<TierId, string> = {
 export function shareText(day: number, marks: readonly Mark[], url: string): string {
   const points = marks.reduce((sum, m) => sum + m.points, 0);
   const km = (points * KM_PER_POINT).toLocaleString('en-US');
-  return `LONGTAIL #${day}\n${points} / ${MAX_DEPTH / KM_PER_POINT} · ${km} km down\n${marks.map((m) => GLYPHS[m.tier]).join(' ')}\n${url}`;
+  return `LONGTAIL ${day > 0 ? `#${day}` : 'archive'}\n${points} / ${MAX_DEPTH / KM_PER_POINT} · ${km} km down\n${marks.map((m) => GLYPHS[m.tier]).join(' ')}\n${url}`;
 }

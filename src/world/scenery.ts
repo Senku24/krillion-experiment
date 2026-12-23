@@ -155,7 +155,7 @@ vec3 place(float id, out vec4 tint, out float size) {
     // the tail keeps its distance until the Weights
     const near = clamp(zone - 2.6);
     const seen = clamp((zone - 0.75) * 2);
-    this.tail.draw({ body, a: [fallen % (Math.PI * 2 / 0.085 * 3), 19 - 6 * near, 1.1 + 0.7 * near, 0], fade: seen });
+    this.tail.draw({ body, a: [fallen % (Math.PI * 2 / 0.085 * 3), 19.5 - 3.5 * near, 1.1 + 0.6 * near, 0], fade: seen });
     this.cables.draw({ body, a, fade: presence(zone, 0.95, 0.8) });
     const drift = presence(zone, 3);
     if (!calm || drift > 0) { this.links.draw({ body, a, fade: drift }); this.nodes.draw({ body, a, fade: drift }); }

@@ -27,7 +27,8 @@ out vec4 frag;
 uniform sampler2D uSource;
 uniform vec2 uTexel;
 uniform float uFirst;
-vec3 tap(vec2 o) { return min(textureLod(uSource, vUV + o * uTexel, 0.).rgb, vec3(24.)); }
+// one bad pixel must not spread through the whole pyramid
+vec3 tap(vec2 o) { vec3 c = textureLod(uSource, vUV + o * uTexel, 0.).rgb; return any(isnan(c)) ? vec3(0.) : min(c, vec3(24.)); }
 float karis(vec3 c) { return 1. / (1. + max(c.r, max(c.g, c.b))); }
 void main() {
   // 13 taps in five overlapping boxes; the first level is luma-weighted so single hot pixels do not flicker

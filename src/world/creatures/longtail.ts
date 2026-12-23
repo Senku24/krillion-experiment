@@ -11,7 +11,7 @@ export function tail(device: Device): Drawable {
 vec3 along(float y) {
   float a = y * .085 + T * .02;
   float r = uA.y + sin(y * .19 + T * .11) * 2.2;
-  return vec3(cos(a) * r, y + sin(y * .3 + T * .16) * .7, sin(a) * r - uA.y * .55);
+  return vec3(cos(a) * r, y + sin(y * .3 + T * .16) * .7, sin(a) * r - uA.y * .1); // the near side of the coil passes behind the viewer
 }
 vec3 shape(vec2 q, float id) {
   // y is fixed in the water, so the body scrolls with the fall

@@ -73,7 +73,7 @@ vec3 airlight(vec3 dir, float d) {
   float b = dot(dir, q);
   float h = sqrt(max(dot(q, q) - b * b, uHeroTint.w * uHeroTint.w));
   float l = (atan((d + b) / h) - atan(b / h)) / h;
-  return uHeroTint.rgb * uHero.w * l * .017 * keeps(min(d, length(q)) * .6) * smoothstep(.02, .5, l);
+  return uHeroTint.rgb * uHero.w * l * .0095 * keeps(min(d, length(q)) * .6) * smoothstep(.02, .5, l);
 }
 
 // Lit colour at p as the eye receives it, murk included.

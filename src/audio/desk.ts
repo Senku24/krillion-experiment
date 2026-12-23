@@ -15,6 +15,12 @@ export interface Bus {
   wet: GainNode;
 }
 
+/** Lets a filter recompute its coefficients once per block instead of once per sample. Firefox has no such switch. */
+export function cheap(filter: BiquadFilterNode): BiquadFilterNode {
+  if (filter.frequency.automationRate) filter.frequency.automationRate = 'k-rate';
+  return filter;
+}
+
 /** An AudioParam that follows a slow target and ignores changes too small to hear. */
 export class Dial {
   private last = NaN;
@@ -29,6 +35,8 @@ export class Dial {
 }
 
 const SOFT_CLIP_SPAN = 2;
+/** Low enough that a landing is always the loudest thing in the room. */
+const MUSIC_LEVEL = 0.55;
 
 /** Straight up to 0.7, then bends and never passes 0.92. */
 function softClip(): Float32Array<ArrayBuffer> {
@@ -58,7 +66,7 @@ export class Desk {
       return node;
     };
     const lowpass = (hz: number, to: AudioNode): BiquadFilterNode => {
-      const node = ctx.createBiquadFilter();
+      const node = cheap(ctx.createBiquadFilter());
       node.type = 'lowpass';
       node.frequency.value = hz;
       node.Q.value = 0.5;
@@ -77,7 +85,7 @@ export class Desk {
     limiter.ratio.value = 20;
     limiter.attack.value = 0.002;
     limiter.release.value = 0.14;
-    limiter.connect(gain(0.76 / SOFT_CLIP_SPAN, clip)); // undoes the limiter's built-in make-up gain
+    limiter.connect(gain(0.8 / SOFT_CLIP_SPAN, clip)); // undoes the limiter's built-in make-up gain
     const glue = ctx.createDynamicsCompressor();
     glue.threshold.value = -20;
     glue.knee.value = 14;
@@ -88,7 +96,7 @@ export class Desk {
     const rumble = ctx.createBiquadFilter();
     rumble.type = 'highpass';
     rumble.frequency.value = 26;
-    rumble.connect(glue);
+    rumble.connect(gain(0.45, glue));
 
     const rooms = makeRooms(ctx, rng);
     this.wetReturn = gain(1, rumble);
@@ -99,12 +107,12 @@ export class Desk {
     rooms.deep.connect(deep);
 
     const world = lowpass(9000, rumble);
-    const musicGain = gain(1, rumble);
+    const musicGain = gain(MUSIC_LEVEL, rumble);
     const musicLp = lowpass(9000, musicGain);
     const bus = (dry: AudioNode): Bus => ({ dry: gain(1, dry), wet: gain(1, rooms.hall, rooms.deep) });
     this.ambience = bus(world);
     this.calls = bus(world);
-    this.music = bus(musicLp);
+    this.music = { dry: gain(1, musicLp), wet: gain(1, gain(MUSIC_LEVEL, rooms.hall, rooms.deep)) };
     this.fx = bus(rumble);
 
     this.dials = {
@@ -121,7 +129,7 @@ export class Desk {
     const lit = lerp(0.45, 1, clamp(mix.light));
     this.dials.world.to(alongHz([11000, 6500, 3400, 3000, 1500], mix.zone) * lit);
     this.dials.music.to(alongHz([9000, 7500, 4600, 6500, 2600], mix.zone) * lit);
-    this.dials.musicGain.to(lerp(0.5, 1, clamp(mix.light)));
+    this.dials.musicGain.to(MUSIC_LEVEL * lerp(0.5, 1, clamp(mix.light)));
     this.dials.hall.to(along([0.5, 0.5, 0.42, 0.25, 0.22], mix.zone));
     this.dials.deep.to(along([0.12, 0.16, 0.34, 0.55, 0.6], mix.zone));
     this.dials.tail.to(alongHz([6500, 5500, 3600, 4200, 2200], mix.zone));
@@ -131,7 +139,7 @@ export class Desk {
   setLevel(value: number, tau = 0.03): void {
     const t = this.ctx.currentTime;
     this.level.gain.cancelScheduledValues(t);
-    this.level.gain.setTargetAtTime(value * SOFT_CLIP_SPAN, t, tau);
+    this.level.gain.setTargetAtTime(value, t, tau);
   }
 
   /** Pulls the music down under an impact, the world a little less. */

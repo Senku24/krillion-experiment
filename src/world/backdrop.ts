@@ -5,6 +5,7 @@ import { Program, type Device } from '../gl/gl';
 const FRAGMENT = /* glsl */ `
 in vec2 vUV;
 out vec4 frag;
+uniform vec4 uB; // xy where the page has slid the picture
 uniform vec4 uA; // x sea level, y distance fallen, z reveal darkness, w core glow
 
 const vec3 SUN = normalize(vec3(.0, .3, -1.));
@@ -42,7 +43,7 @@ vec3 waveNormal(vec2 p, float d) {
 }
 
 void main() {
-  vec2 q = vUV * 2. - 1.;
+  vec2 q = vUV * 2. - 1. - uB.xy;
   vec3 dir = normalize(vec3(q.x * uLook.z / uLook.w, q.y / uLook.w, -1.) * mat3(uView));
   float over = uCam.y - uA.x;           // camera above the sea?
   float hit = -over / (abs(dir.y) < 1e-4 ? 1e-4 : dir.y);
@@ -110,12 +111,12 @@ export class Backdrop {
     this.program = new Program(device.gl, 'backdrop', FULLSCREEN, FRAGMENT);
   }
 
-  draw(seaLevel: number, fallen: number, dark: number, core: number): void {
+  draw(seaLevel: number, fallen: number, dark: number, core: number, shift: readonly [number, number]): void {
     const { device } = this;
     device.setBlend('none');
     device.setDepth(false, false);
     device.setCull('none');
-    this.program.use({ uA: [seaLevel, fallen, dark, core] });
+    this.program.use({ uA: [seaLevel, fallen, dark, core], uB: [shift[0], shift[1], 0, 0] });
     device.fullscreen();
   }
 }

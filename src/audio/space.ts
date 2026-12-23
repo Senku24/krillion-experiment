@@ -67,8 +67,9 @@ interface Room {
   dark: number;
 }
 
-const HALL: Room = { t60: 2.6, onset: 0.012, bright: 4200, dark: 700 };
-const DEEP: Room = { t60: 6.5, onset: 0.16, bright: 1900, dark: 260 };
+// Convolution is the most expensive thing in the mix and its cost grows with length.
+const HALL: Room = { t60: 2.1, onset: 0.012, bright: 4200, dark: 700 };
+const DEEP: Room = { t60: 4.8, onset: 0.16, bright: 1900, dark: 260 };
 
 /** Decaying stereo noise that darkens as it dies, without the lows that turn a mix to mud. */
 function impulse(ctx: BaseAudioContext, rng: Rng, room: Room): AudioBuffer {

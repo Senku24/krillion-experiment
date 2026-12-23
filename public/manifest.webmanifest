@@ -1,0 +1,15 @@
+{
+  "name": "Longtail",
+  "short_name": "Longtail",
+  "description": "A daily word game. The less predictable your answer, the deeper you sink.",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#04080b",
+  "theme_color": "#04080b",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

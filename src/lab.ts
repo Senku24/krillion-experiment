@@ -12,6 +12,7 @@ stage.resize(innerWidth, innerHeight, num('dpr', devicePixelRatio));
 stage.complete();
 stage.hover(num('km', 0), true);
 stage.setTension(num('tension', 0));
+if (q.has('fallen')) stage.fallen = num('fallen', 0);
 const show = q.get('show') as ResidentId | null;
 if (show) stage.invite(show, q.has('close'));
 const until = num('t', 0);

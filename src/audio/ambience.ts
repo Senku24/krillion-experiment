@@ -1,5 +1,5 @@
 /** Where you are: five beds that cross-fade with depth, the rush of falling, and things that happen far off. */
-import { Dial, type Desk } from './desk';
+import { cheap, Dial, type Desk } from './desk';
 import { along, alongHz, clamp, lerp, smooth, type Rng } from './maths';
 import { Rank, type Placement, type Pool } from './patch';
 import { hz, near, type Key } from './score';
@@ -44,7 +44,7 @@ export class Ambience {
       return osc;
     };
     const bed = (type: BiquadFilterType, f: number, q: number, ...from: AudioNode[]): Bed => {
-      const filter = ctx.createBiquadFilter();
+      const filter = cheap(ctx.createBiquadFilter());
       filter.type = type;
       filter.Q.value = q;
       const amp = ctx.createGain();
@@ -84,12 +84,12 @@ export class Ambience {
     swell.level.to(calm * along([0.3, 0.13, 0.02, 0, 0], z) * lerp(0.45, 1.2, wave) + 1e-6);
     swell.tone.to(lerp(300, 620, wave));
     spray.level.to(calm * along([0.07, 0.008, 0, 0, 0], z) * wave * wave + 1e-6);
-    pressure.level.to(calm * along([0.05, 0.2, 0.36, 0.14, 0.3], z) * lerp(0.7, 1.2, breath) + 1e-6);
+    pressure.level.to(calm * along([0.05, 0.16, 0.26, 0.11, 0.16], z) * lerp(0.7, 1.2, breath) + 1e-6);
     pressure.tone.to(alongHz([240, 220, 170, 150, 130], z));
-    hull.level.to(calm * along([0, 0.14, 0.3, 0.07, 0.22], z) * lerp(0.6, 1.3, breath) + 1e-6);
+    hull.level.to(calm * along([0, 0.15, 0.3, 0.09, 0.3], z) * lerp(0.6, 1.3, breath) + 1e-6);
     hull.tone.to(lerp(250, 400, wave));
     dust.level.to(calm * along([0, 0, 0.004, 0.06, 0], z) * lerp(0.3, 1.2, breath) + 1e-6);
-    core.level.to(calm * along([0, 0, 0, 0.02, 0.1], z) * lerp(0.6, 1.2, breath) + 1e-6);
+    core.level.to(calm * along([0, 0, 0, 0.012, 0.045], z) * lerp(0.6, 1.2, breath) + 1e-6);
     core.tone.to(lerp(170, 420, breath));
     const speed = clamp(mix.fall);
     rush.level.to(0.32 * speed * speed + 1e-6);

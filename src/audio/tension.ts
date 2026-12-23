@@ -1,5 +1,5 @@
 /** The last 25 seconds of a thought: a pulse that quickens, a sour interval that swells, then a heart. */
-import { Dial, type Desk } from './desk';
+import { cheap, Dial, type Desk } from './desk';
 import { clamp, lerp, smooth } from './maths';
 import { Rank, type Pool } from './patch';
 import { hz, near, type Key } from './score';
@@ -18,7 +18,7 @@ export class Tension {
     const amp = ctx.createGain();
     amp.connect(desk.music.dry);
     amp.connect(desk.music.wet);
-    const lp = ctx.createBiquadFilter();
+    const lp = cheap(ctx.createBiquadFilter());
     lp.type = 'lowpass';
     lp.Q.value = 1.5;
     lp.connect(amp);

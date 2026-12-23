@@ -478,6 +478,7 @@ export const ui = {
     quality: { label: 'Quality', help: 'Turn it down if your fan comes on.' },
     qualityOptions: { auto: 'Auto', low: 'Low', high: 'High' },
     light: { label: 'Light', help: "Brightens the picture if it's too dark to see." },
+    avatar: { label: 'Your light', help: 'Who falls. It changes nothing else.' },
     reset: { label: 'Erase progress', help: 'Deletes your streak, dives and logs from this browser.' },
     resetConfirm: "Erase everything? You can't undo this.",
   },

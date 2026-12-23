@@ -21,7 +21,7 @@ vec3 place(float id, out vec4 tint, out float size) {
   float mine = .22 + .74 * hash(pair + 77.);
   float open = smoothstep(mine, mine + .1, uA.x);
   float blink = smoothstep(0., .03, abs(fract(uGo * (.07 + .05 * h.y) + h.z) - .5) - .01);
-  size = .13 + .3 * h.y * h.y;
+  size = .17 + .33 * h.y * h.y;
   p.x += side * size * 1.35;
   p.y += sin(uGo * .4 + pair) * .05;
   vec4 c = uViewProj * vec4(p, 1.);

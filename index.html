@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="game" data-screen="title">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Longtail: a daily word game about unlikely answers</title>
+<meta name="description" content="A free daily word game. Seven prompts, 25 seconds each. Name one thing that fits. The less predictable your answer, the deeper you sink. No account needed.">
+<meta name="theme-color" content="#04080b">
+<link rel="preload" href="/fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<!--head-->
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<ul id="strata" aria-hidden="true"></ul>
+<div id="page">
+  <header id="bar">
+    <button id="home" type="button">Longtail</button>
+    <ol id="marks"></ol>
+    <span id="depth"></span>
+    <button id="mute" type="button" class="text" aria-pressed="true">Sound on</button>
+    <button id="open-settings" type="button" class="text">Settings</button>
+  </header>
+  <p id="notice" role="status"></p>
+  <main id="title">
+    <h1>Longtai<span>l</span></h1>
+    <p class="tagline">Say something unlikely.</p>
+    <div class="row"><button id="dive" type="button" class="main">Dive</button><span id="today" class="quiet"></span></div>
+    <nav aria-label="More">
+      <button id="open-howto" type="button" class="text">How to play</button>
+      <button id="open-archive" type="button" class="text">Archive</button>
+      <button id="open-logs" type="button" class="text">Logs</button>
+      <a href="/faq/">FAQ</a>
+    </nav>
+    <p class="hush">Longtail is a free daily word game. You get seven prompts a day and 25 seconds for each. Name one thing that fits. Predictable answers float, unlikely ones sink, and the bottom is at 7,000 km. Unofficial fan project: logos belong to their owners, and answers are ranked by an AI model, not by players.</p>
+    <noscript><p>Longtail needs JavaScript.</p></noscript>
+  </main>
+  <div id="screen"></div>
+  <p id="live" class="hush" aria-live="polite"></p>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

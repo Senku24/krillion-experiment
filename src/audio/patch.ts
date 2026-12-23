@@ -1,5 +1,5 @@
 /** One sound: a handful of nodes that are built together, stop together and are thrown away together. */
-import type { Bus } from './desk';
+import { cheap, type Bus } from './desk';
 import type { Rng } from './maths';
 import type { NoiseSet } from './space';
 
@@ -94,7 +94,7 @@ export class Patch {
   }
 
   filter(type: BiquadFilterType, f: number | Path, q = 0.7, into: AudioNode = this.out): BiquadFilterNode {
-    const node = this.keep(this.ctx.createBiquadFilter());
+    const node = this.keep(cheap(this.ctx.createBiquadFilter()));
     node.type = type;
     node.Q.value = q;
     node.frequency.value = typeof f === 'number' ? f : f[0]![1];
@@ -128,7 +128,7 @@ export class Patch {
     const src = this.ctx.createBufferSource();
     src.buffer = this.noise.white;
     src.loop = true;
-    const filter = this.keep(this.ctx.createBiquadFilter());
+    const filter = this.keep(cheap(this.ctx.createBiquadFilter()));
     filter.type = o.type ?? 'bandpass';
     filter.Q.value = o.q ?? 0.8;
     follow(filter.frequency, this.at + (o.delay ?? 0), o.f);

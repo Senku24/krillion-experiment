@@ -55,7 +55,7 @@ export class Effects {
   /** A pitched drop, its phone-sized double and a burst of closing noise. `w` 0..1 is how heavy it is. */
   private thud(p: Patch, w: number, delay = 0): void {
     const low = lerp(92, 38, w);
-    p.tone({ f: [[0, low * 2.3], [0.09 + 0.05 * w, low]], delay, a: 0.004, d: lerp(0.28, 1.7, w), gain: lerp(0.2, 0.55, w) });
+    p.tone({ f: [[0, low * 2.3], [0.09 + 0.05 * w, low]], delay, a: 0.004, d: lerp(0.28, 1.7, w), gain: lerp(0.2, 0.5, w) });
     p.tone({ f: [[0, 390], [0.16 + 0.1 * w, lerp(190, 152, w)]], type: 'triangle', delay, a: 0.004, d: lerp(0.16, 0.6, w), gain: lerp(0.14, 0.3, w) });
     p.hiss({ f: [[0, lerp(900, 3200, w)], [0.12 + 0.5 * w, 160]], type: 'lowpass', delay, a: 0.003, d: lerp(0.12, 0.9, w), gain: lerp(0.3, 0.75, w) });
   }
@@ -70,8 +70,8 @@ export class Effects {
     while (Math.abs(f - this.lastTypePitch) < 60);
     this.lastTypePitch = f;
     this.make(at, (p) => {
-      p.tone({ f: [[0, f], [0.03, f * rng.range(1.15, 1.45)]], a: 0.003, d: rng.range(0.04, 0.08), gain: rng.range(0.05, 0.08) });
-      p.hiss({ f: rng.range(1900, 3400), q: 2.5, a: 0.002, d: rng.range(0.02, 0.035), gain: 0.16 });
+      p.tone({ f: [[0, f], [0.03, f * rng.range(1.15, 1.45)]], a: 0.003, d: rng.range(0.04, 0.08), gain: rng.range(0.13, 0.2) });
+      p.hiss({ f: rng.range(1900, 3400), q: 2.5, a: 0.002, d: rng.range(0.02, 0.035), gain: 0.45 });
     }, { pan: rng.range(-0.15, 0.15), wet: 0.12, rank: Rank.Texture });
   }
 
@@ -104,8 +104,8 @@ export class Effects {
     const f = hz(near(this.key, 440), 4);
     this.make(at, (p) => {
       for (const [delay, g] of [[0, 1], [0.16, 0.8], [0.32, 0.32]] as const) {
-        p.tone({ f, type: 'triangle', delay, a: 0.004, d: 0.16, gain: 0.18 * g });
-        p.hiss({ f: 1600, delay, a: 0.002, d: 0.03, gain: 0.16 * g });
+        p.tone({ f, type: 'triangle', delay, a: 0.004, d: 0.16, gain: 0.3 * g });
+        p.hiss({ f: 1600, delay, a: 0.002, d: 0.03, gain: 0.28 * g });
       }
     }, { wet: 0.15 });
   }
@@ -117,9 +117,9 @@ export class Effects {
     this.make(at, (p) => {
       const lp = p.filter('lowpass', lerp(1500, 6500, s / 6), 0.4);
       const last = s === 6;
-      glass(p, { f, dur: last ? 2.2 : 0.2 + s * 0.08, vel: lerp(0.62, 0.95, s / 6) });
-      p.tone({ f, type: 'triangle', a: 0.004, d: last ? 1.6 : 0.4, gain: 0.13, into: lp });
-      if (last) p.tone({ f: f * 1.006, a: 0.2, d: 2.6, gain: 0.09 });
+      glass(p, { f, dur: last ? 2.2 : 0.2 + s * 0.08, vel: last ? 0.72 : lerp(0.62, 0.95, s / 6) });
+      p.tone({ f, type: 'triangle', a: 0.004, d: last ? 1.6 : 0.4, gain: last ? 0.09 : 0.13, into: lp });
+      if (last) p.tone({ f: f * 1.006, a: 0.2, d: 2.6, gain: 0.07 });
       p.hiss({ f: [[0, 500 + s * 260], [0.16, 260 + s * 120]], q: 1.2, a: 0.01, d: 0.2, gain: 0.16 });
     }, { wet: lerp(0.2, 0.5, s / 6) });
   }
@@ -235,16 +235,16 @@ export class Effects {
   private tick(at: number): void {
     const f = hz(near(this.key, 700), 0);
     this.make(at, (p) => {
-      p.tone({ f: [[0, f * 1.3], [0.015, f]], type: 'triangle', a: 0.002, d: 0.08, gain: 0.2 });
-      p.hiss({ f: 2400, q: 1.5, a: 0.002, d: 0.025, gain: 0.3 });
+      p.tone({ f: [[0, f * 1.3], [0.015, f]], type: 'triangle', a: 0.002, d: 0.08, gain: 0.32 });
+      p.hiss({ f: 2400, q: 1.5, a: 0.002, d: 0.025, gain: 0.5 });
     }, { wet: 0.12 });
   }
 
   private ui(at: number): void {
     const f = hz(near(this.key, 520), 4);
     this.make(at, (p) => {
-      p.tone({ f: [[0, f * 0.94], [0.04, f]], a: 0.005, d: 0.16, gain: 0.13 });
-      p.hiss({ f: 1800, q: 1.5, a: 0.002, d: 0.03, gain: 0.12 });
+      p.tone({ f: [[0, f * 0.94], [0.04, f]], a: 0.005, d: 0.16, gain: 0.22 });
+      p.hiss({ f: 1800, q: 1.5, a: 0.002, d: 0.03, gain: 0.22 });
     }, { wet: 0.15 });
   }
 
@@ -280,9 +280,9 @@ export class Effects {
     this.music.yield(at + 12);
     const k = near(this.key, 180);
     this.make(at, (p) => {
-      p.tone({ f: hz(k, -7), a: 2.4, hold: 2, d: 4, gain: 0.2 });
-      p.tone({ f: hz(k, 0), type: 'triangle', a: 2.8, hold: 1.6, d: 4, gain: 0.12 });
-      p.tone({ f: hz(k, 0) * 1.008, type: 'triangle', a: 3.2, hold: 1.2, d: 4, gain: 0.1 });
+      p.tone({ f: hz(k, -7), a: 2.4, hold: 2, d: 4, gain: 0.12 });
+      p.tone({ f: hz(k, 0), type: 'triangle', a: 2.8, hold: 1.6, d: 4, gain: 0.08 });
+      p.tone({ f: hz(k, 0) * 1.008, type: 'triangle', a: 3.2, hold: 1.2, d: 4, gain: 0.07 });
       p.hiss({ f: [[0, 220], [3, 900], [7, 200]], q: 1, a: 2.8, hold: 0.6, d: 4, gain: 0.3 });
     }, { wet: 0.6 });
     this.make(at + 1.6, (p) => quote((delay, f, dur, i) => {

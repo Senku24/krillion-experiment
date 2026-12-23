@@ -86,7 +86,7 @@ const longtail: Call = (p, key) => {
 };
 
 const CALLS: Record<Voice, Call> = { blossom, whale, twins, ring, longtail };
-const LEVEL: Record<Voice, number> = { blossom: 1, whale: 1, twins: 1, ring: 1, longtail: 1 };
+const LEVEL: Record<Voice, number> = { blossom: 1, whale: 0.65, twins: 1.15, ring: 0.8, longtail: 0.5 };
 
 export function call(voice: Voice, far: number, at: number, desk: Desk, pool: Pool, key: Key): void {
   const pan = voice === 'twins' ? 0 : pool.rng.range(-0.5, 0.5) * far;

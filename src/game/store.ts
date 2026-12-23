@@ -13,6 +13,8 @@ export interface Settings {
   reducedMotion: 'auto' | 'on' | 'off';
   quality: 'auto' | 'low' | 'high';
   avatar: string;
+  /** Lifts the picture for people who cannot see it. */
+  bright: boolean;
 }
 export interface DayResult { score: number; tiers: TierId[] }
 export interface Streak { current: number; best: number }
@@ -20,7 +22,7 @@ interface StreakRecord extends Streak { last: number | null; forgiven: number | 
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-const DEFAULTS: Settings = { muted: false, volume: 0.8, calm: false, reducedMotion: 'auto', quality: 'auto', avatar: 'spark' };
+const DEFAULTS: Settings = { muted: false, volume: 0.8, calm: false, reducedMotion: 'auto', quality: 'auto', avatar: 'claude', bright: false };
 
 type Obj = Record<string, unknown>;
 const isObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -38,6 +40,7 @@ function readSettings(x: unknown): Settings {
     reducedMotion: oneOf(s.reducedMotion, ['auto', 'on', 'off'], DEFAULTS.reducedMotion),
     quality: oneOf(s.quality, ['auto', 'low', 'high'], DEFAULTS.quality),
     avatar: typeof s.avatar === 'string' && s.avatar.length > 0 && s.avatar.length <= 32 ? s.avatar : DEFAULTS.avatar,
+    bright: oneOf(s.bright, [true, false], DEFAULTS.bright),
   };
 }
 
@@ -153,6 +156,13 @@ export function createStore(storage: StorageLike | null = localStorageOrNull()) 
     streak(today: number): Streak {
       const s = readStreak(read('streak'));
       return { current: survives(s, today) ? s.current : 0, best: s.best };
+    },
+
+    /** True when nothing outlives this tab. */
+    volatile: storage === null,
+    erase(): void {
+      memory.clear();
+      for (const name of ['settings', 'run:daily', 'run:archive', 'history', 'streak', 'seen']) storage?.removeItem(PREFIX + name);
     },
 
     seen: (flag: string): boolean => seenFlags().includes(flag),

@@ -3,7 +3,7 @@ import type { Device } from '../gl/gl';
 import { motes, type Drawable } from '../gl/kit';
 import { mat4, mulberry } from '../gl/math';
 
-const COLUMNS = 64, ROWS = 64;
+const COLUMNS = 96, ROWS = 80;
 
 export class Word {
   private dust: Drawable;
@@ -26,15 +26,15 @@ vec3 place(float id, out vec4 tint, out float size) {
   float g = 1. - uB.z;
   p += (swirl * 3. + vec3(0., -2.6 * h.z, 1.)) * g * g;
   // falling: the light parts trail, the heavy parts hold the letters
-  float loose = pow(h.z, 5.);
+  float loose = pow(smoothstep(.62, 1., h.z), 2.);
   p.y += uB.x * loose * (2.6 + 3. * h.x);
   p.xz += swirl.xz * uB.x * loose * 1.3;
-  p += swirl * .035;
+  p += swirl * .02;
   // landing
   vec3 out_ = normalize(vec3(t.x * .5 + (h.x - .5) * 2., (h.y - .3) * 1.6, h.z - .5));
   p += out_ * uB.y * (.6 + 3.6 * h.y) * (1. - .35 * uB.y) + vec3(0., -.7 * uB.y * uB.y, 0.);
   p += vec3(uHero.x, uHero.y + uB.w, uHero.z);
-  size = .010 + .010 * h.y + .02 * loose;
+  size = .009 + .007 * h.y + .02 * loose;
   float spark = .55 + .9 * pow(.5 + .5 * sin(uGo * (2. + 4. * h.x) + id), 4.);
   tint = vec4(uA.rgb * spark * t.w * (1. - .55 * loose * uB.x) * uA.w * (1. - smoothstep(.35, 1., uB.y)), .35);
   return p;
@@ -47,7 +47,7 @@ vec3 place(float id, out vec4 tint, out float size) {
     const { gl } = this.device;
     const canvas = document.createElement('canvas');
     const c = canvas.getContext('2d', { willReadFrequently: true })!;
-    const px = 96, font = `300 ${px}px "Longtail Text", ui-sans-serif, system-ui, sans-serif`;
+    const px = 96, font = `500 ${px}px "Familjen Grotesk", ui-sans-serif, system-ui, sans-serif`;
     c.font = font;
     const w = Math.ceil(c.measureText(text).width) + 16, h = Math.ceil(px * 1.5);
     canvas.width = w; canvas.height = h;
