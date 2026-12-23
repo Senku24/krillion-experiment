@@ -129,7 +129,7 @@ export class Ambience {
     const { rng } = this;
     const f = rng.range(46, 70);
     const length = rng.range(1.8, 3.6);
-    this.pool.play(this.place(at, 0.9, lerp(0.35, 0.7, smooth(1, 2, zone))), (p) => {
+    this.pool.play(this.place(at, 0.9, lerp(0.25, 0.4, smooth(1, 2, zone))), (p) => {
       const throat = p.gain(1);
       for (const [hzs, q, g] of [[190, 9, 1], [410, 12, 0.8], [870, 14, 0.35]] as const) throat.connect(p.filter('bandpass', hzs * rng.range(0.9, 1.1), q, p.gain(g * 2.4, p.out)));
       p.tone({ f: [[0, f], [length * 0.4, f * rng.range(1.1, 1.5)], [length, f * 0.7]], type: 'sawtooth', a: length * 0.4, hold: length * 0.2, d: length * 0.6, gain: 0.3, into: throat });
@@ -153,7 +153,7 @@ export class Ambience {
     const f = rng.range(92, 150);
     this.pool.play(this.place(at, 1, rng.range(0.4, 0.9)), (p) => {
       for (const [ratio, g, d] of [[1, 1, 4], [2.32, 0.7, 3], [4.25, 0.5, 1.8], [6.63, 0.3, 1.1], [9.38, 0.16, 0.6]] as const) {
-        p.tone({ f: f * ratio, a: 0.006, d: d * rng.range(0.8, 1.2), gain: 0.11 * g });
+        p.tone({ f: f * ratio, a: 0.006, d: d * rng.range(0.8, 1.2), gain: 0.08 * g });
       }
       p.hiss({ f: 700, a: 0.003, d: 0.12, gain: 0.2 });
     });

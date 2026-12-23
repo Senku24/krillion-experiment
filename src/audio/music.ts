@@ -12,7 +12,8 @@ const SETTLE = 1.2;
 const WETNESS = [0.5, 0.4, 0.5, 0.7, 0.5];
 
 export class Music {
-  private zone = 0;
+  /** Negative until the first update says where we are. */
+  private zone = -1;
   private wanted = 0;
   private wantedSince = 0;
   private first = true;
@@ -29,7 +30,7 @@ export class Music {
   constructor(private readonly desk: Desk, private readonly pool: Pool, private readonly rng: Rng) {}
 
   private get setting(): Setting {
-    return SETTINGS[this.zone]!;
+    return SETTINGS[Math.max(0, this.zone)]!;
   }
 
   /** The key everything tuned should be in right now. */
@@ -63,6 +64,7 @@ export class Music {
       this.wanted = z;
       this.wantedSince = now;
     }
+    if (this.zone < 0) this.zone = z;
     if (z === this.zone || now - this.wantedSince < SETTLE) return;
     this.zone = z;
     this.first = true;

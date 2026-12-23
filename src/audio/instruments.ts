@@ -49,10 +49,10 @@ export const glass: Instrument = (p, { f, dur, vel, delay = 0 }) => {
 export const sub: Instrument = (p, { f, dur, vel, delay = 0 }) => {
   const env = { delay, a: 0.09, hold: dur * 0.5, d: 1.8 + dur * 0.6 };
   const lp = p.filter('lowpass', 900, 0.5);
-  p.tone({ ...env, f, gain: 0.26 * vel, into: lp });
-  p.tone({ ...env, f: f * 1.007, gain: 0.16 * vel, into: lp });
+  p.tone({ ...env, f, gain: 0.15 * vel, into: lp });
+  p.tone({ ...env, f: f * 1.007, gain: 0.09 * vel, into: lp });
   p.tone({ ...env, f: f * 2, type: 'triangle', detune: -9, gain: 0.15 * vel, into: lp });
-  p.tone({ ...env, f: f * 3, type: 'triangle', detune: 7, gain: 0.07 * vel, into: lp });
+  p.tone({ ...env, f: f * 3, type: 'triangle', detune: 7, gain: 0.08 * vel, into: lp });
 };
 
 /** Mouth shapes: three resonances each. */

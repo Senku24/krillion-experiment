@@ -1,5 +1,5 @@
 /** One sound: a handful of nodes that are built together, stop together and are thrown away together. */
-import { cheap, type Bus } from './desk';
+import { cheap, stereo, type Bus } from './desk';
 import type { Rng } from './maths';
 import type { NoiseSet } from './space';
 
@@ -66,6 +66,7 @@ export class Patch {
     this.out = this.gain(where.gain ?? 1);
     let last: AudioNode = this.out;
     if (where.muffle) {
+      stereo(this.out);
       last = this.keep(ctx.createBiquadFilter());
       (last as BiquadFilterNode).frequency.value = where.muffle;
       (last as BiquadFilterNode).Q.value = 0.3;

@@ -90,7 +90,8 @@ export class App implements SheetHost {
   /** What the picture reports back during a fall. */
   static events(sound: Sound): StageEvents {
     return {
-      line: (step) => sound.cue('line', { step, tier: LINE_NAMES[step] }),
+      // the last line jumps to the top note, which never resolves
+      line: (step) => sound.cue('line', { step: step === LINE_NAMES.length - 1 ? 6 : step, tier: LINE_NAMES[step] }),
       twist: (id) => sound.cue(id === 'overfit' ? 'overfit' : 'longtail'),
       land: (id) => { if (id !== 'overfit' && id !== 'longtail') sound.cue(id === 'miss' ? 'miss' : 'land', { tier: id }); },
     };
@@ -483,6 +484,7 @@ export class App implements SheetHost {
     else if (this.screen === 'fall') this.world.aim(0.5, 0.5);
     else if (this.screen === 'landing') this.world.aim(wide ? 0.7 : 0.5, this.state.marks.at(-1)?.tier === 'longtail' ? (wide ? 0.62 : 0.36) : wide ? 0.45 : 0.2);
     else if (this.screen === 'title') this.world.aim(wide ? 0.74 : 0.5, 0.4);
+    else if (this.screen === 'intro' && wide) this.world.aim(0.78, 0.45);
     else this.world.aim(0.5, (top + height * (height < 480 ? 0.24 : 0.4)) / full);
     this.gaze();
   }

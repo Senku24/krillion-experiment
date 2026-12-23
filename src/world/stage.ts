@@ -313,7 +313,7 @@ export class Stage {
       this.events.line(i);
     }
     // the jackpot is withheld: everything stops, and it is quiet
-    const jackpot = r.tier === 'longtail', hold = jackpot && !this.options.reduced ? 1 : 0;
+    const jackpot = r.tier === 'longtail', hold = jackpot ? 1 : 0;
     if (x >= 1 && jackpot && r.crossed < 9) { r.crossed = 9; this.events.twist('longtail'); this.targetLight = 0; this.invite('longtail', true); }
     if (hold && x >= 1) { this.lineFade = damp(this.lineFade, 0, 5, dt); if (this.guest) this.guest.mood = clamp((r.t - GATHER - D) / hold); }
     if (x >= 1 && r.t >= GATHER + D + hold) {

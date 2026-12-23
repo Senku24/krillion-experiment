@@ -140,7 +140,7 @@ All "Longtail" cells are [repo]. The reasons are ours.
 ## Known gaps
 
 - Changing resolution reallocates render targets, unlike Slopwater's viewport method. [repo]
-- The game code is about 63 KB gzipped, but the prompt bank adds about 134 KB. Together they exceed the 150 KB JavaScript budget in `goal.md`. [repo]
+- The game code is about 64 KB gzipped and the prompt bank about 149 KB. The bank is loaded after the first picture. [repo]
 - No frame rates from real devices are recorded. Slopwater's 3 fps episode is the warning: software-GPU screenshots say nothing about speed. [repo]
-- Volume is stored but has no control. There is no pause and no haptics. [repo]
+- There is no pause and no haptics. [repo]
 - Refusing valid answers is the main risk, as it was for Krillion. [inferred]

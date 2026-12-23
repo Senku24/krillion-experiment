@@ -134,5 +134,12 @@ Accounts, server, leaderboards, real crowd rarity, multiplayer, endless mode, be
 - [x] M2 Playable dive: rules, matcher, UI, reveal
 - [x] M3 Four zones, five creatures, eyes, word particles
 - [x] M4 Prompt bank, facts, logs
-- [ ] M5 Music and effects
-- [ ] M6 Accessibility, performance, SEO, tests, review, merge to `main`
+- [x] M5 Music and effects
+- [x] M6 Accessibility, performance, SEO, tests, review, merge to `main`
+
+## 11. Known gaps after v1
+
+- Checked only in headless Chromium with a software GPU. Frame rate, a real phone keyboard, Safari and Firefox are untested.
+- The sound was measured (peak -3.6 dBFS over a simulated dive, no clipping), but nobody has listened to it yet.
+- Most rare and strange answers rest on model knowledge. The doubtful longtails were looked up. Expect players to report valid answers that are refused.
+- Twelve prompts per slot means prompts start repeating, in new combinations, after 12 days. Adding more is the first content job; see `content/README.md`.

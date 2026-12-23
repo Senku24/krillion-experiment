@@ -21,6 +21,16 @@ export function cheap(filter: BiquadFilterNode): BiquadFilterNode {
   return filter;
 }
 
+/**
+ * Pins a node to stereo. Without this the filters and reverbs behind it switch between one and two channels
+ * as sounds come and go, and each switch resets them with a click.
+ */
+export function stereo<T extends AudioNode>(node: T): T {
+  node.channelCount = 2;
+  node.channelCountMode = 'explicit';
+  return node;
+}
+
 /** An AudioParam that follows a slow target and ignores changes too small to hear. */
 export class Dial {
   private last = NaN;
@@ -109,10 +119,10 @@ export class Desk {
     const world = lowpass(9000, rumble);
     const musicGain = gain(MUSIC_LEVEL, rumble);
     const musicLp = lowpass(9000, musicGain);
-    const bus = (dry: AudioNode): Bus => ({ dry: gain(1, dry), wet: gain(1, rooms.hall, rooms.deep) });
+    const bus = (dry: AudioNode): Bus => ({ dry: stereo(gain(1, dry)), wet: stereo(gain(1, rooms.hall, rooms.deep)) });
     this.ambience = bus(world);
     this.calls = bus(world);
-    this.music = { dry: gain(1, musicLp), wet: gain(1, gain(MUSIC_LEVEL, rooms.hall, rooms.deep)) };
+    this.music = { dry: stereo(gain(1, musicLp)), wet: stereo(gain(1, gain(MUSIC_LEVEL, rooms.hall, rooms.deep))) };
     this.fx = bus(rumble);
 
     this.dials = {
