@@ -71,7 +71,7 @@ void skin(inout vec3 lit, vec2 f, vec3 p, vec3 n, float id, vec3 size) {
   float flick = .55 + .45 * noise(vec3(T * .8, id, h));
   lit += vec3(.42, .62, .34) * lamp * pane * flick * .5 * (.4 + .6 * book);
   float edge = smoothstep(.06, .0, min(size.x + size.z - abs(f.x) - min(size.x, size.z), 9.));
-  lit += uRim.rgb * uRim.w * pow(1. - abs(dot(n, normalize(uCam.xyz - p))), 5.) * .05;
+  lit += uRim.rgb * uRim.w * pow(max(0., 1. - abs(dot(n, normalize(uCam.xyz - p)))), 5.) * .05;
   lit *= smoothstep(32., 24., abs(p.y));
 }`,
     });
@@ -107,7 +107,7 @@ vec3 path(float s, float id) {
       girth: 'float girth(float s, float id) { return .007; }',
       ink: /* glsl */ `
 vec4 ink(float s, float id, vec3 p) {
-  float run = exp(-pow((s - fract(T * .12 + hash(id)) * 1.6 + .3) * 6., 2.)) * step(.6, hash(id + 6.));
+  float run = exp(-sq((s - fract(T * .12 + hash(id)) * 1.6 + .3) * 6.)) * step(.6, hash(id + 6.));
   return vec4(vec3(.42, .4, 1.) * (.1 + run * 1.1) * smoothstep(32., 24., abs(p.y)), 0.);
 }`,
     });

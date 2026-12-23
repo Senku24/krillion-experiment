@@ -137,20 +137,21 @@ export function createStore(storage: StorageLike | null = localStorageOrNull()) 
     },
 
     history,
-    /** Call with a finished dive. The first result for a day stands; only daily dives move the streak. */
-    record(state: DiveState): void {
-      if (state.phase !== 'done') return;
+    /** Call with a finished dive. True if it is the first for its day; that result stands. Only daily dives move the streak. */
+    record(state: DiveState): boolean {
+      if (state.phase !== 'done') return false;
       const all = history();
-      if (all[state.day]) return;
+      if (all[state.day]) return false;
       all[state.day] = { score: score(state), tiers: state.marks.map((m) => m.tier) };
       write('history', all);
-      if (state.mode !== 'daily') return;
+      if (state.mode !== 'daily') return true;
       const s = readStreak(read('streak'));
-      if (s.last !== null && state.day <= s.last) return;
+      if (s.last !== null && state.day <= s.last) return true;
       const kept = s.last !== null && survives(s, state.day);
       const current = kept ? s.current + 1 : 1;
       const forgiven = kept && state.day - s.last! === 2 ? state.day - 1 : s.forgiven;
       write('streak', { current, best: Math.max(s.best, current), last: state.day, forgiven });
+      return true;
     },
     /** As of `today`: a streak that can no longer be continued reads as 0. */
     streak(today: number): Streak {

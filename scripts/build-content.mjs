@@ -68,15 +68,18 @@ function parseSlot(file) {
     if (!Object.hasOwn(MINIMUM, tier)) return void errors.push(`${at}: unknown tier "${tier}"`);
     if (prompt.a[tier]) return void errors.push(`${at}: ${tier} listed twice for ${prompt.id}`);
     prompt.a[tier] = list.split(';').map((entry) => {
-      const names = entry.split('|').map((n) => n.trim());
-      for (const answer of names) {
+      const own = new Set();
+      return entry.split('|').map((n) => n.trim()).filter((answer) => {
         const key = normalise(answer);
+        // An alias that reads the same as its own answer adds nothing and harms nothing.
+        if (key && own.has(key)) return false;
+        own.add(key);
         const other = prompt.keys.get(key);
         if (!key) errors.push(`${at}: empty answer or alias`);
         else if (other) errors.push(`${at}: "${answer}" collides with "${other.answer}" on line ${other.line}`);
         else prompt.keys.set(key, { answer, line: i + 1 });
-      }
-      return names;
+        return true;
+      });
     });
   });
   finish();

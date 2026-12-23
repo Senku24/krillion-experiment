@@ -56,4 +56,21 @@ describe('grade', () => {
     expect(normalise('a')).toBe('a');
     expect(normalise('A+')).toBe('aplus');
   });
+
+  test.each([
+    ['Name a river.', 'Thames', 'River Thames'], ['Name a river.', 'Thames', 'the thames river'],
+    ['Name a lake.', 'Victoria', 'lake victoria'], ['Name a mountain.', 'Elbrus', 'Mt. Elbrus'],
+    ['Name an island.', 'Skye', 'isle of skye'], ['Name a vitamin.', 'C', 'vitamin c'],
+    ['Name a planet, moon or other object in our solar system.', 'Mars', 'planet mars'],
+    ['Name a science fiction film.', 'The Matrix', 'matrix movie'], ['Name an ice cream flavour.', 'vanilla', 'vanilla ice cream'],
+  ])('%s: %s lands from %j', (text, answer, typed) => {
+    const p: Prompt = { id: 'q', text, answers: [answer, 'Mount Elbert'].map((t) => ({ text: t, tier: 'rare', aliases: [] })) };
+    expect(grade(p, typed, [])).toMatchObject({ kind: 'hit', answer: { text: answer }, corrected: false });
+  });
+
+  test('a category word is dropped only at the ends, only for its own prompt, and only onto an exact answer', () => {
+    const p: Prompt = { id: 'q', text: 'Name a river.', answers: ['Red River', 'Red', 'Thames'].map((t) => ({ text: t, tier: 'rare', aliases: [] })) };
+    expect(grade(p, 'red river', [])).toMatchObject({ answer: { text: 'Red River' } });
+    for (const typed of ['river', 'river tems', 'lake thames', 'red river thames']) expect(grade(p, typed, []).kind).toBe('unknown');
+  });
 });

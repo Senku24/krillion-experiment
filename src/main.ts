@@ -16,14 +16,20 @@ function notice(text: string): void {
   $('#notice').textContent = text;
 }
 
+function flat(error: unknown): void {
+  console.warn(error);
+  document.documentElement.classList.add('flat');
+  notice(ui.errors.noWebGL);
+}
+
 function makeWorld(): World {
   const s = store.settings(), events = App.events(sound);
   try {
-    return new Stage(canvas, { quality: s.quality, reduced: resolveMotion(s), bright: s.bright, avatar: avatarOf(s) }, events);
+    const stage = new Stage(canvas, { quality: s.quality, reduced: resolveMotion(s), bright: s.bright, avatar: avatarOf(s) }, events);
+    stage.onFail = flat;
+    return stage;
   } catch (error) {
-    console.warn(error);
-    document.documentElement.classList.add('flat');
-    notice(ui.errors.noWebGL);
+    flat(error);
     return new FlatWorld(events);
   }
 }

@@ -45,10 +45,9 @@ export class FlatWorld implements World {
   resize(): void {}
   setTension(v: number): void { this.tension = v; }
   lineLabels(): null[] { return []; }
-  hover(km: number): void { this.km = km; }
+  hover(km: number): void { this.fall = null; this.km = km; }
   skip(): void { if (this.fall) this.fall.t = 9; }
   drop(_text: string, tier: TierId, points: number, from: number): Promise<void> {
-    if (tier === 'overfit' || tier === 'longtail') this.events.twist(tier);
     return new Promise((done) => { this.fall = { t: 0, from, points, tier, crossed: 0, done }; });
   }
 
@@ -62,7 +61,7 @@ export class FlatWorld implements World {
         const x = Math.min(1, f.t / 1.8), points = f.points * (1 - (1 - x) ** 2);
         this.km = f.from + points * 10;
         while (f.crossed < THRESHOLDS.length && points >= THRESHOLDS[f.crossed]!) this.events.line(f.crossed++);
-        if (x >= 1) { this.fall = null; this.events.land(f.tier); f.done(); }
+        if (x >= 1) { this.fall = null; if (f.tier === 'overfit' || f.tier === 'longtail') this.events.twist(f.tier); this.events.land(f.tier); f.done(); }
       }
       this.zone = zoneAt(this.km);
       document.documentElement.dataset.zone = String(Math.round(this.zone));

@@ -33,6 +33,12 @@ function shuffled(n: number, slot: number, cycle: number): number[] {
   return order;
 }
 
+/**
+ * How many prompts per slot are in rotation, from which day. Prompts are only ever added at the end of a slot.
+ * To bring new ones in, add a line with a future day, so days already played keep their prompts.
+ */
+const ROTATION = [{ from: 1, size: 12 }];
+
 /** Index of the prompt a slot of `n` shows on `day`. */
 function pick(n: number, slot: number, day: number): number {
   const cycle = Math.floor((day - 1) / n);
@@ -52,5 +58,6 @@ function expand({ id, text, a }: BankPrompt): Prompt {
 
 /** One prompt per slot, in slot order. */
 export function promptsFor(bank: Bank, day: number): Prompt[] {
-  return bank.slots.map((slot, i) => expand(slot[pick(slot.length, i, day)]!));
+  const { from, size } = ROTATION.findLast((r) => day >= r.from) ?? ROTATION[0]!;
+  return bank.slots.map((slot, i) => expand(slot[pick(Math.min(size, slot.length), i, day - from + 1)]!));
 }

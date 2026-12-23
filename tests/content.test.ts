@@ -33,6 +33,14 @@ test('writes a bank the game can read', () => {
   expect(prompts[1]!.answers[0]).toEqual({ text: 'dragon fruit', tier: 'obvious', aliases: ['pitaya'] });
 });
 
+test('drops an alias that reads the same as its own answer', () => {
+  const { status, stderr, out } = build((t) => t.replace('obvious: ', "obvious: R2-D2|R2D2|artoo; "));
+  expect(stderr).toBe('');
+  expect(status).toBe(0);
+  const bank = JSON.parse(readFileSync(out, 'utf8')) as Bank;
+  expect(promptsFor(bank, 1)[1]!.answers[0]).toEqual({ text: 'R2-D2', tier: 'obvious', aliases: ['artoo'] });
+});
+
 test('--check writes nothing', () => {
   const { status, out } = build(undefined, '--check');
   expect(status).toBe(0);

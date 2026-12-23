@@ -25,7 +25,7 @@ vec3 shape(vec2 q, float id) {
   float jaw = smoothstep(.34, .05, s) * smoothstep(.1, -.9, sin(a));
   vec2 o = vec2(cos(a) * .92, sin(a) * mix(1., .74, smoothstep(.0, .3, s))) * r;
   o.y -= jaw * .16;
-  o.y += exp(-pow((s - .7) * 26., 2.)) * .13 * smoothstep(.7, 1., sin(a));   // the small dorsal bump
+  o.y += exp(-sq((s - .7) * 26.)) * .13 * smoothstep(.7, 1., sin(a));   // the small dorsal bump
   return c + vec3(0., o.y, o.x);
 }`,
     skin: /* glsl */ `
@@ -40,9 +40,9 @@ void skin(inout Skin s, vec2 q, vec3 p, vec3 n, vec3 v, float id) {
   vec2 g = vec2(q.x * 64., (up + .22) * 13.);
   vec2 cell = floor(g), f = fract(g) - .5;
   float h = hash(dot(cell, vec2(1., 71.)) + step(0., cos(a)) * 991.);
-  float band = exp(-pow((up + .14 + sin(q.x * 7.) * .1) * 5.2, 2.)) * smoothstep(.04, .14, q.x) * smoothstep(.97, .6, q.x);
+  float band = exp(-sq((up + .14 + sin(q.x * 7.) * .1) * 5.2)) * smoothstep(.04, .14, q.x) * smoothstep(.97, .6, q.x);
   float dotty = smoothstep(.23, .05, length(f + (vec2(hash(h * 991.), hash(h * 577.)) - .5) * .4)) * step(.52, h);
-  float wave = .22 + 1.5 * exp(-pow((q.x - fract(uGo * .09) * 1.4 + .2) * 6., 2.));
+  float wave = .22 + 1.5 * exp(-sq((q.x - fract(uGo * .09) * 1.4 + .2) * 6.));
   s.glow = vec3(.16, .36, 1.) * dotty * band * wave * (.6 + 1.2 * h);
   // an eye the size of a door
   vec2 e = vec2((q.x - .152) * 7.6, up + .23) * vec2(1., .78);

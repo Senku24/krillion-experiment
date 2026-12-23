@@ -17,6 +17,7 @@ import type { LogoId } from './logos';
 import { Lines, Scenery } from './scenery';
 import { Snow } from './snow';
 import { Word } from './word';
+import { Governor } from './governor';
 import { applyMood, zoneAt } from './zones';
 
 export type ResidentId = 'blossom' | 'whale' | 'twins' | 'ring' | 'longtail';
@@ -72,6 +73,8 @@ export class Stage {
   /** Where the eyes look, in normalised device coordinates. */
   readonly look: [number, number] = [0, -0.4];
   onFrame: ((dt: number) => void) | null = null;
+  /** Called once if drawing fails. The game goes on without the picture. */
+  onFail: ((error: unknown) => void) | null = null;
 
   private frame = new FrameData();
   private post: Post;
@@ -111,10 +114,9 @@ export class Stage {
   private aimAt = [0.5, 0.42];
   private aimNow = [0.5, 0.42];
   private css = { width: 1, height: 1, ratio: 1 };
-  private scale = 1;
   private samples = -1;
-  private slow = 0;
-  private quick = 0;
+  private governor = new Governor();
+  private broken = false;
   private raf = 0;
   private last = 0;
 
@@ -156,6 +158,8 @@ export class Stage {
     this.targetKm = km;
     this.targetLight = 1;
     if (snap) { this.km = km; this.light = 1; }
+    if (this.reveal?.landed) return; // the word is still bursting
+    this.reveal = null;
     this.wordState.fade = 0;
     this.lineFade = 0;
   }
@@ -211,10 +215,15 @@ export class Stage {
       this.raf = requestAnimationFrame(loop);
       const dt = (now - this.last) / 1000;
       this.last = now;
-      if (this.device.gl.isContextLost()) return this.blind(Math.min(dt, 0.05));
-      this.govern(dt);
-      this.render(Math.min(dt, 0.05));
-      this.queue.shift()?.();
+      if (this.broken || this.device.gl.isContextLost()) return this.blind(Math.min(dt, 0.05));
+      try {
+        this.govern(dt);
+        this.render(Math.min(dt, 0.05));
+        this.queue.shift()?.();
+      } catch (error) {
+        this.broken = true;
+        this.onFail?.(error);
+      }
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -225,9 +234,10 @@ export class Stage {
   }
 
   configure(patch: Partial<StageOptions>): void {
+    const requality = patch.quality !== undefined && patch.quality !== this.options.quality;
     Object.assign(this.options, patch);
     this.hero.avatar = this.options.avatar;
-    if ('quality' in patch) { this.scale = 1; this.resize(this.css.width, this.css.height, this.css.ratio); }
+    if (requality) { this.governor.reset(); this.resize(this.css.width, this.css.height, this.css.ratio); }
   }
 
   resize(width: number, height: number, ratio: number): void {
@@ -235,7 +245,7 @@ export class Stage {
     const low = this.options.quality === 'low';
     const samples = low ? 0 : PHONE ? 2 : 4;
     const budget = this.options.quality === 'high' ? 3.6e6 : low ? 0.7e6 : PHONE ? 1.35e6 : 2.4e6;
-    const fit = Math.min(ratio, low ? 1 : 2, Math.sqrt(budget / (width * height))) * this.scale;
+    const fit = Math.min(ratio, low ? 1 : 2, Math.sqrt(budget / (width * height))) * this.governor.scale;
     const w = Math.max(2, Math.round(width * fit)), h = Math.max(2, Math.round(height * fit));
     const { canvas } = this.device;
     if (this.scene && canvas.width === w && canvas.height === h && this.samples === samples) return;
@@ -247,14 +257,9 @@ export class Stage {
     this.frame.resolution(w, h);
   }
 
-  /** Trades resolution for frame rate. Slow to act, slower to change its mind. */
   private govern(dt: number): void {
     if (this.options.quality !== 'auto' || dt > 0.25 || this.queue.length) return;
-    if (dt > 0.022) { this.slow += dt; this.quick = 0; } else { this.quick += dt; this.slow = Math.max(0, this.slow - dt); }
-    if (this.slow > 1.2 && this.scale > 0.5) { this.scale = Math.max(0.5, this.scale - 0.14); this.slow = 0; }
-    else if (this.quick > 20 && this.scale < 1) { this.scale = Math.min(1, this.scale + 0.07); this.quick = 0; }
-    else return;
-    this.resize(this.css.width, this.css.height, this.css.ratio);
+    if (this.governor.frame(dt)) this.resize(this.css.width, this.css.height, this.css.ratio);
   }
 
   private halfWidth(): number {
@@ -308,8 +313,8 @@ export class Stage {
       this.events.line(i);
     }
     // the jackpot is withheld: everything stops, and it is quiet
-    const hold = r.tier === 'longtail' && !this.options.reduced ? 1 : 0;
-    if (x >= 1 && hold && r.crossed < 9) { r.crossed = 9; this.events.twist('longtail'); this.targetLight = 0; this.invite('longtail', true); }
+    const jackpot = r.tier === 'longtail', hold = jackpot && !this.options.reduced ? 1 : 0;
+    if (x >= 1 && jackpot && r.crossed < 9) { r.crossed = 9; this.events.twist('longtail'); this.targetLight = 0; this.invite('longtail', true); }
     if (hold && x >= 1) { this.lineFade = damp(this.lineFade, 0, 5, dt); if (this.guest) this.guest.mood = clamp((r.t - GATHER - D) / hold); }
     if (x >= 1 && r.t >= GATHER + D + hold) {
       r.landed = true;
@@ -326,6 +331,10 @@ export class Stage {
   private blind(dt: number): void {
     this.stepReveal(dt);
     if (!this.reveal) this.km = this.targetKm;
+    this.lineFade = 0;
+    this.zone = zoneAt(this.km);
+    this.tension = this.targetTension;
+    document.documentElement.dataset.zone = String(Math.round(this.zone));
     this.onFrame?.(dt);
   }
 

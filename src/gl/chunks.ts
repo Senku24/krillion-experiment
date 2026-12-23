@@ -28,6 +28,7 @@ mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
 // Integer hash: identical on every GPU, unlike fract(sin()).
 uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
+float sq(float x) { return x * x; }
 float hash(float n) { return float(pcg(uint(int(floor(n)) + 65536))) * (1. / 4294967296.); }
 vec3 hash3(float n) { return vec3(hash(n), hash(n + 101.7), hash(n + 317.3)); }
 

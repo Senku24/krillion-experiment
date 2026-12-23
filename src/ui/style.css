@@ -89,6 +89,8 @@ html:not([data-screen='title']) #title, [data-screen='title'] #screen { display:
 
 .prompt { font-size: clamp(1.75rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 0.9rem; animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 form { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; align-items: center; }
+[tabindex='-1']:focus { outline: none; }
+#dive[aria-busy] { opacity: 0.6; }
 #answer { min-width: 0; height: 3.5rem; padding: 0; border: 0; background: none; font-size: clamp(1.375rem, 3.4vw, 1.875rem); outline: none; caret-color: var(--ember); }
 #answer::placeholder { color: var(--soft); opacity: 0.8; }
 .time { grid-row: 2; grid-column: 1 / -1; height: 2px; background: var(--hair); }

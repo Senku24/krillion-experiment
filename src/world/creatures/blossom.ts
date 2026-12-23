@@ -35,7 +35,7 @@ void skin(inout Skin s, vec2 q, vec3 p, vec3 n, vec3 v, float id) {
   float nv = sat(dot(n, v));
   float milk = 1. - exp(-.05 / max(nv, .06));              // thin skin, dense at the edge
   float canals = smoothstep(.86, 1., cos(a * 24. + sin(q.x * 9.) * .4)) * smoothstep(.45, .95, q.x);
-  float pulse = exp(-pow((q.x - fract(uGo * .23) * 1.7 + .15) * 5., 2.));
+  float pulse = exp(-sq((q.x - fract(uGo * .23) * 1.7 + .15) * 5.));
   s.base = vec3(.035, .06, .065);
   s.glow = uA.rgb * (line * (.16 + .85 * pulse) + halo * .025 * (1. + 2. * pulse) + canals * (.02 + .16 * pulse));
   s.glow += uA.rgb * smoothstep(.965, 1., q.x) * (.12 + pulse * .8);
@@ -62,7 +62,7 @@ vec3 path(float s, float id) {
     girth: 'float girth(float s, float id) { return mix(.0085, .0015, s); }',
     ink: /* glsl */ `
 vec4 ink(float s, float id, vec3 p) {
-  float run = exp(-pow((s - fract(uGo * .23 - hash(id) * .12) * 1.5 + .1) * 7., 2.));
+  float run = exp(-sq((s - fract(uGo * .23 - hash(id) * .12) * 1.5 + .1) * 7.));
   float bead = smoothstep(.7, 1., sin(s * 90. + id));
   vec3 c = uA.rgb * (.13 + run * .85 + bead * .12) * pow(1. - s, .7);
   return vec4(c * .8, .05);
@@ -87,7 +87,7 @@ vec3 shape(vec2 q, float id) {
     skin: /* glsl */ `
 void skin(inout Skin s, vec2 q, vec3 p, vec3 n, vec3 v, float id) {
   float edge = pow(abs(q.y - .5) * 2., 3.);
-  float run = exp(-pow((q.x - fract(uGo * .23) * 1.5 + .1) * 6., 2.));
+  float run = exp(-sq((q.x - fract(uGo * .23) * 1.5 + .1) * 6.));
   s.base = vec3(.09, .11, .12);
   s.glow = uA.rgb * (edge * .22 + run * .3) * (1. - q.x);
   s.alpha = (.12 + .45 * edge) * (1. - q.x * q.x);

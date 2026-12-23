@@ -50,6 +50,8 @@ export class App implements SheetHost {
   private field: HTMLInputElement | null = null;
   private early = false;
   private lastSecond = -1;
+  private timer = 0;
+  private starting = false;
   private clockEls: { bar: HTMLElement; left: HTMLElement; status: HTMLElement } | null = null;
   private labels: HTMLElement[] = [];
   private counter = 0;
@@ -75,7 +77,7 @@ export class App implements SheetHost {
     $('#open-logs').addEventListener('click', () => { this.click(); openLogs(this); });
     $('#open-howto').addEventListener('click', () => { this.click(); openHowto(this); });
     $('#home').addEventListener('click', () => { this.click(); this.title(); });
-    $('#dive').addEventListener('click', () => { sound.unlock(); void this.begin('daily', dayNumber(new Date())); });
+    $('#dive').addEventListener('click', () => { sound.unlock(); void this.begin('daily', this.due()); });
     setInterval(() => this.clock(), 100);
     addEventListener('keydown', (e) => this.key(e));
     document.addEventListener('pointerdown', (e) => {
@@ -118,6 +120,7 @@ export class App implements SheetHost {
   private show(screen: App['screen'], ...nodes: Node[]): void {
     this.screen = screen;
     document.documentElement.dataset.screen = screen;
+    clearTimeout(this.timer);
     if (screen !== 'round') { this.field = null; this.clockEls = null; this.world.setTension(0); }
     this.main.replaceChildren(...nodes);
     this.main.scrollTop = 0;
@@ -156,21 +159,34 @@ export class App implements SheetHost {
 
   // ---- title ---------------------------------------------------------------------------------------
 
+  /** The daily dive on offer: today's, or yesterday's if midnight fell in the middle of it. */
+  private due(): number {
+    const today = dayNumber(new Date()), run = this.store.loadRun('daily');
+    return run?.day === today - 1 && run.phase !== 'idle' && run.phase !== 'done' ? run.day : today;
+  }
+
   private title(): void {
+    const back = this.screen !== 'title', day = this.due(), run = this.store.loadRun('daily');
     this.today = dayNumber(new Date());
-    const run = this.store.loadRun('daily');
-    const mine = run?.day === this.today ? run : null;
+    const mine = run?.day === day ? run : null;
     $('#dive').textContent = !mine || mine.phase === 'idle' ? ui.buttons.dive : mine.phase === 'done' ? ui.buttons.seeResult : ui.buttons.resume;
     const streak = this.store.streak(this.today).current;
-    $('#today').textContent = [dateOf(this.today), streak > 1 ? `${ui.streak.label} ${fill(ui.streak.many, { n: streak })}` : ''].filter(Boolean).join(' · ');
+    $('#today').textContent = [dateOf(day), streak > 1 ? `${ui.streak.label} ${fill(ui.streak.many, { n: streak })}` : ''].filter(Boolean).join(' · ');
     this.world.invite(null);
     this.world.hover(0);
     this.show('title');
+    if (back) $('#dive').focus({ preventScroll: true });
   }
 
   private async begin(mode: dive.Mode, day: number): Promise<void> {
+    if (this.starting) return;
+    this.starting = true;
+    $('#dive').setAttribute('aria-busy', 'true');
     let bank: Bank;
-    try { bank = await this.bank; } catch { $('#today').textContent = ui.errors.generic; return; }
+    try { bank = await this.bank; } catch { $('#today').textContent = ui.errors.generic; return; } finally {
+      this.starting = false;
+      $('#dive').removeAttribute('aria-busy');
+    }
     this.prompts = promptsFor(bank, day);
     const saved = this.store.loadRun(mode);
     this.state = saved?.day === day ? saved : dive.newDive(day, mode, this.store.settings().calm);
@@ -184,27 +200,27 @@ export class App implements SheetHost {
 
   /** The story, once, a line at a time, and then the rules. */
   private intro(): void {
-    let i = -1, timer = 0;
+    let i = -1;
     const line = h('p', { class: 'premise' });
     const next = h('button', { type: 'button', class: 'text', onclick: () => step() }, ui.buttons.skip);
     const learn = () => {
-      clearTimeout(timer);
       this.store.markSeen('premise');
       const go = h('button', { type: 'button', class: 'main', onclick: () => { this.click(); this.enter(); } }, ui.buttons.dive);
       this.show('intro', h('section', { class: 'block' }, h('h2', {}, ui.buttons.howto), rules(), go));
       go.focus({ preventScroll: true });
     };
     const step = () => {
-      clearTimeout(timer);
+      clearTimeout(this.timer);
       if (++i >= premise.length) return learn();
       line.textContent = premise[i]!;
       line.classList.remove('rise');
       void line.offsetWidth; // restart the animation
       line.classList.add('rise');
-      timer = window.setTimeout(step, 3000);
+      this.timer = window.setTimeout(step, 3000);
     };
     next.addEventListener('click', learn);
     this.show('intro', h('section', { class: 'block', onclick: (e) => { if (e.target !== next) step(); } }, line, next));
+    next.focus({ preventScroll: true });
     step();
   }
 
@@ -225,19 +241,19 @@ export class App implements SheetHost {
     this.early = false;
     this.lastSecond = -1;
     const input = h('input', {
-      type: 'text', id: 'answer', name: 'answer', placeholder: ui.round.placeholder, 'aria-label': ui.round.inputLabel, 'aria-describedby': 'status',
+      type: 'text', id: 'answer', name: 'answer', placeholder: ui.round.placeholder, 'aria-label': ui.round.inputLabel, 'aria-describedby': 'prompt status',
       autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: 60,
     });
     const submit = h('button', { type: 'submit', class: 'main' }, ui.buttons.submit);
     // keeps the phone keyboard up while the button is pressed
     submit.addEventListener('pointerdown', (e) => e.preventDefault());
     submit.addEventListener('mousedown', (e) => e.preventDefault());
-    const bar = h('i'), left = h('span', { class: 'left', 'aria-hidden': 'true' }), status = h('p', { id: 'status', role: 'status' }, ui.round.preview);
+    const bar = h('i'), left = h('span', { class: 'left', 'aria-hidden': 'true' }), status = h('p', { id: 'status', role: 'status' }, state.phase === 'preview' ? ui.round.preview : '');
     const form = h('form', { novalidate: true, onsubmit: (e) => { e.preventDefault(); this.submit(); } }, input, h('div', { class: 'time' }, bar), submit);
     input.addEventListener('input', () => { this.sound.cue('type'); this.gaze(); });
     this.field = input;
     this.clockEls = { bar, left, status };
-    this.show('round', h('section', { class: 'block' }, h('h2', { class: 'prompt' }, prompt.text), form, h('div', { class: 'under' }, status, left)));
+    this.show('round', h('section', { class: 'block' }, h('h2', { class: 'prompt', id: 'prompt' }, prompt.text), form, h('div', { class: 'under' }, status, left)));
     this.field = input;
     this.clockEls = { bar, left, status };
     input.focus({ preventScroll: true });
@@ -280,6 +296,7 @@ export class App implements SheetHost {
   }
 
   private clock(): void {
+    if (this.screen === 'title' && this.today !== dayNumber(new Date())) this.title();
     if (this.screen !== 'round' || !this.field || !this.clockEls) return;
     const now = Date.now(), before = this.state.phase, typed = this.field.value;
     this.put(dive.tick(this.state, this.prompt, now, typed));
@@ -348,26 +365,27 @@ export class App implements SheetHost {
     const after = dive.next(this.state, Date.now());
     this.put(after);
     if (after.phase !== 'done') return this.round();
-    this.store.record(this.state);
+    const first = this.store.record(this.state);
     this.sound.cue('found');
-    this.end(true);
+    this.end(true, first);
   }
 
   // ---- the end -------------------------------------------------------------------------------------
 
-  private end(fresh = false): void {
+  private end(fresh = false, first = false): void {
     const { state } = this, points = dive.score(state), km = points * KM_PER_POINT, id = finder(km), who = found[id];
     this.world.hover(UNDER + km);
     if (id !== 'nothing') { this.world.invite(id, true); if (fresh) this.sound.call(id, 0.1); }
     const daily = state.mode === 'daily', streak = this.store.streak(this.today);
     const share = h('button', { type: 'button', class: 'main', onclick: () => void this.share(share) }, ui.buttons.share);
-    const log = fresh ? logs[unlockedLogs(this.store) - 1] : undefined;
+    const log = first ? logs[unlockedLogs(this.store) - 1] : undefined;
     const isNewLog = log && Object.keys(this.store.history()).length <= logs.length;
     const countdown = h('span', { class: 'countdown' });
+    const heading = h('h2', { class: 'who', tabindex: '-1' }, who.title);
     this.show('end', h('section', { class: 'block result' },
       daily ? false : h('p', { class: 'quiet' }, fill(ui.archive.banner, { date: dateOf(state.day) })),
       h('p', { class: 'quiet' }, ui.end.heading),
-      h('h2', { class: 'who' }, who.title),
+      heading,
       h('p', { class: 'line' }, who.text),
       h('p', { class: 'total' }, fill(ui.end.depth, { km: number(km) })),
       h('p', { class: 'row' }, h('span', { class: 'glyphs', 'aria-hidden': 'true' }, ...state.marks.map((m) => h('span', { class: `mark m-${m.tier} t-${m.tier}` }))), h('span', {}, fill(ui.end.score, { points }))),
@@ -382,6 +400,7 @@ export class App implements SheetHost {
       ...state.marks.map((m, i) => this.sheetRow(this.prompts[i]!, m)),
       h('p', { class: 'small' }, ui.footer.disclaimer),
     ));
+    heading.focus({ preventScroll: true });
     this.counter = 0;
     if (daily) {
       const paint = () => {
@@ -448,7 +467,8 @@ export class App implements SheetHost {
   }
 
   private key(e: KeyboardEvent): void {
-    if (document.querySelector('dialog[open]')) return;
+    if (e.repeat && e.key === 'Enter') return e.preventDefault(); // a held key must not skip the fall, or the landing after it
+    if (e.repeat || document.querySelector('dialog[open]') || (e.target as Element).closest?.('button, a')) return;
     if (this.screen === 'fall' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); this.world.skip(); }
   }
 

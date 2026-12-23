@@ -83,6 +83,39 @@ function typoDistance(typed: string, key: string): number {
   return d <= max ? d : Infinity;
 }
 
+/** Words players wrap an answer in that the prompt itself does not contain, by a word that it does. */
+const CATEGORY: Record<string, readonly string[]> = {
+  mountain: ['mount', 'mt'],
+  island: ['isle'],
+  solar: ['planet', 'moon'],
+  space: ['planet'],
+  film: ['movie'],
+  dance: ['dancing'],
+};
+
+/** `typed` without category words at either end ("river thames", "salsa dance"), fewest dropped first. */
+function withoutCategory(text: string, typed: string): string[] {
+  const generic = new Set(['of']);
+  for (const word of text.split(/[^\p{L}]+/u).map(normalise)) {
+    if (word.length > 2 && word !== 'name') [word, ...(CATEGORY[word] ?? [])].forEach((w) => generic.add(w));
+  }
+  const words = typed.trim().split(/\s+/);
+  const isGeneric = (word = '') => [normalise(word), ...singulars(normalise(word))].some((w) => generic.has(w));
+  if (normalise(words[0]!) === 'the') words.shift();
+  let head = 0;
+  let tail = 0;
+  while (isGeneric(words[head])) head++;
+  while (isGeneric(words[words.length - 1 - tail])) tail++;
+  const out: string[] = [];
+  for (let drop = 1; drop <= head + tail; drop++) {
+    for (let h = Math.min(drop, head); h >= 0 && drop - h <= tail; h--) {
+      const rest = normalise(words.slice(h, words.length - (drop - h)).join(' '));
+      if (rest) out.push(rest);
+    }
+  }
+  return out;
+}
+
 /** `used` holds the canonical answers already landed in this dive. */
 export function grade(prompt: Prompt, typed: string, used: readonly string[]): Grade {
   const input = normalise(typed);
@@ -99,6 +132,9 @@ export function grade(prompt: Prompt, typed: string, used: readonly string[]): G
   answer ??= [...keys].find(([key]) => singulars(key).includes(input))?.[1];
 
   let corrected = false;
+  // Exact only, and ahead of typos: "mount elbrus" is Elbrus, not a misspelling of Mount Elbert.
+  answer ??= withoutCategory(prompt.text, typed).map((f) => keys.get(f)).find((a) => a !== undefined);
+
   if (!answer) {
     let best = Infinity;
     const closest = new Set<Answer>();
