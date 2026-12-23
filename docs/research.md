@@ -9,7 +9,7 @@ What we learned from the two references, and what Longtail did with it. Snapshot
 - **[inferred]** Our conclusion.
 - **[repo]** Checked against Longtail's own source.
 
-Limits: Krillion's server grading, party page and pack renderers were not available. All Slopwater code claims are about the Opus 5.6 edition, and most of its scene modules were missing, so "not found" does not mean "absent". Do not reuse either game's code, art, names or copy.
+Limits: Krillion's server grading, party page and pack renderers were not available. All Slopwater code claims are about the `slopwater-opus` edition, and most of its scene modules were missing, so "not found" does not mean "absent". Do not reuse either game's code, art, names or copy.
 
 ## Krillion
 
@@ -66,7 +66,7 @@ A daily word game: seven shared prompts, 25 seconds each, rarer answers sink you
 
 ## Slopwater
 
-An underwater exploration game with no fail state that we could find. [code] There is one edition per AI model: Astra made the first, Opus 5.6 the second. [source: [Neon Game Wall](https://neongamewall.com/game/slopwater-opus)]
+An underwater exploration game with no fail state that we could find. [code] There is one edition per AI model: we studied the second, `slopwater-opus`. [source: [Neon Game Wall](https://neongamewall.com/game/slopwater-opus)]
 
 ### Rendering
 
