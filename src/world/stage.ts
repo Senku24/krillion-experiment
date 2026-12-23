@@ -13,7 +13,7 @@ import { twins } from './creatures/twins';
 import { whale } from './creatures/whale';
 import { Eyes } from './eyes';
 import { Fields, Hero } from './hero';
-import type { LogoId } from './logos';
+import { LIGHTS, type LightId } from './logos';
 import { Lines, Scenery } from './scenery';
 import { Snow } from './snow';
 import { Word } from './word';
@@ -56,7 +56,7 @@ export interface StageEvents {
   land(tier: TierId): void;
 }
 
-export interface StageOptions { quality: Quality; reduced: boolean; bright: boolean; avatar: LogoId }
+export interface StageOptions { quality: Quality; reduced: boolean; bright: boolean; avatar: LightId }
 
 const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse) and (hover: none)').matches;
 
@@ -127,7 +127,7 @@ export class Stage {
     this.post = new Post(device);
     this.backdrop = new Backdrop(device);
     this.hero = new Hero(device, this.fields);
-    this.hero.avatar = options.avatar;
+    this.hero.light = LIGHTS[options.avatar];
     this.snow = new Snow(device, PHONE || options.quality === 'low' ? 2600 : 6000);
     this.word = new Word(device);
     const resident = (id: ResidentId, make: (d: Device) => Creature) => () => { const c = make(device); c.warm(); this.residents[id] = c; };
@@ -148,10 +148,6 @@ export class Stage {
   }
 
   // ---- verbs ---------------------------------------------------------------------------------------
-
-  setAvatar(id: LogoId): void {
-    this.hero.avatar = id;
-  }
 
   /** Rests at a depth. Moves there smoothly, or at once when `snap`. */
   hover(km: number, snap = false): void {
@@ -182,7 +178,7 @@ export class Stage {
   /** Plays the fall of an answer from the current depth. Resolves once it has landed. */
   drop(text: string, tier: TierId, points: number, fromKm: number): Promise<void> {
     this.word.set(text, Math.min(6.4, this.halfWidth() * 1.7));
-    Object.assign(this.wordState, { tint: [1, 0.82, 0.64], fade: 1, stream: 0, shatter: 0, gather: 0 });
+    Object.assign(this.wordState, { tint: this.hero.light.glow.map((v) => 0.6 + 0.4 * Math.min(1, v)), fade: 1, stream: 0, shatter: 0, gather: 0 });
     this.lineLit.fill(0);
     this.progress = 0;
     if (this.guest) this.guest.target = 0;
@@ -236,7 +232,7 @@ export class Stage {
   configure(patch: Partial<StageOptions>): void {
     const requality = patch.quality !== undefined && patch.quality !== this.options.quality;
     Object.assign(this.options, patch);
-    this.hero.avatar = this.options.avatar;
+    this.hero.light = LIGHTS[this.options.avatar];
     if (requality) { this.governor.reset(); this.resize(this.css.width, this.css.height, this.css.ratio); }
   }
 
@@ -389,7 +385,7 @@ export class Stage {
     this.heroAt = [Math.sin(t * 0.6) * 0.07, Math.sin(t * 0.83) * 0.1 - this.fast * 0.45 * sway, 0];
     const glow = Math.max(0.12, this.power * (0.92 + 0.08 * Math.sin(t * 1.7)) + this.flash * 0.8 + beat * 0.25);
     frame.hero.set([...this.heroAt, glow]);
-    frame.heroTint.set([1, 0.42, 0.2, 0.55]);
+    frame.heroTint.set([...this.hero.light.glow, 0.55]);
     frame.mood.set([this.tension, this.fast, beat, this.zone]);
     frame.look.set([this.look[0], this.look[1], aspect, 1 / Math.tan(fov / 2)]);
     const grade = applyMood(frame, this.zone, this.light, this.tension);

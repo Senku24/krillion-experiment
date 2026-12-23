@@ -3,7 +3,10 @@ import type { Device } from '../gl/gl';
 import { logoField, FIELD_SIZE } from '../gl/field';
 import { glyph, motes, type Drawable } from '../gl/kit';
 import { mat4, type Vec3 } from '../gl/math';
-import { LOGO_PATHS, type LogoId } from './logos';
+import { LIGHTS, LOGO_PATHS, type Light, type LogoId } from './logos';
+
+/** uA: power, pattern. uB..uD: the light's three colours. */
+const PALETTE = /* glsl */ `vec3 palette(float t) { return t < .5 ? mix(uB.rgb, uC.rgb, t * 2.) : mix(uC.rgb, uD.rgb, t * 2. - 1.); }`;
 
 export class Fields {
   private made = new Map<LogoId, WebGLTexture>();
@@ -16,7 +19,7 @@ export class Fields {
 }
 
 export class Hero {
-  avatar: LogoId = 'claude';
+  light: Light = LIGHTS.claude;
   private body = mat4.create();
   private solid: Drawable;
   private sparks: Drawable;
@@ -25,15 +28,18 @@ export class Hero {
     this.solid = glyph(device, {
       name: 'hero', depth: 0.2, round: 0.05,
       skin: /* glsl */ `
+${PALETTE}
 void skin(inout vec3 light, inout float alpha, vec3 p, vec3 n, vec3 v, float inside) {
   // hot at the heart, coal at the rim: reads as something lit from within, not a lamp-shade
   float heart = exp(-dot(p.xy, p.xy) * 2.2);
   float face = sat(dot(n, v));
   float grain = fbm2(p * 7. + vec3(0., 0., uGo * .4));
-  vec3 hot = uHeroTint.rgb * (.62 + .75 * heart) * (.72 + .5 * grain);
-  hot += vec3(1., .72, .45) * heart * heart * .5;
+  float along = uA.y < .5 ? 1. - heart : uA.y < 1.5 ? sat(.5 + (p.x - p.y) * .42) : floor(sat(.5 - p.y * .56) * 4.99) / 4.;
+  vec3 own = palette(uA.y > 2.5 ? 0. : along);
+  vec3 hot = own * (.62 + .75 * heart) * (.72 + .5 * grain);
+  hot += (own * .5 + .5) * heart * heart * (uA.y > 2.5 ? 0. : uA.y > .5 ? .2 : .5);
   hot *= mix(.35, 1., face);
-  hot += uHeroTint.rgb * pow(1. - face, 3.) * .5;
+  hot += uA.y > 2.5 ? uD.rgb * ((1. - smoothstep(.0, .03, inside)) * .55 + pow(1. - face, 3.) * .45) : own * pow(1. - face, 3.) * .5;
   light = hot * uA.x;
 }`,
       halo: /* glsl */ `
@@ -46,6 +52,7 @@ vec3 halo(float d, vec2 q) {
     this.sparks = motes(device, {
       name: 'hero.sparks', count: 220, world: true,
       place: /* glsl */ `
+${PALETTE}
 vec3 place(float id, out vec4 tint, out float size) {
   vec3 h = hash3(id * 7.);
   float life = fract(hash(id + 40.) + uGo * (.16 + .2 * h.x));
@@ -56,7 +63,7 @@ vec3 place(float id, out vec4 tint, out float size) {
   p.x += sin(uGo * .9 + id) * .16 * life;
   size = .012 + .03 * h.x * h.x;
   float glow = pow(1. - life, 1.6) * smoothstep(0., .08, life);
-  tint = vec4(mix(vec3(1., .7, .42), uHeroTint.rgb, life) * glow * 2.6 * uA.x, .6);
+  tint = vec4(mix(palette(uA.y > .5 ? hash(id + 9.) : 0.) * .6 + .4 * uHeroTint.rgb + .1, uHeroTint.rgb, life) * glow * 2.6 * uA.x, .6);
   return p;
 }`,
     });
@@ -64,7 +71,9 @@ vec3 place(float id, out vec4 tint, out float size) {
 
   draw(at: Vec3, spin: number, tilt: number, size: number, power: number, time: number): void {
     mat4.compose(this.body, at, Math.sin(spin) * 0.75, Math.sin(spin * 0.7 + 1) * 0.2, tilt, size);
-    this.sparks.draw({ body: this.body, go: time, a: [power, 0, 0, 0] });
-    this.solid.draw({ body: this.body, go: time, a: [power, 0, 0, 0], map: this.fields.get(this.avatar) });
+    const { skin: [b, c, d], pattern, logo } = this.light;
+    const look = { body: this.body, go: time, a: [power, pattern, 0, 0], b: [...b, 0], c: [...c, 0], d: [...d, 0] };
+    this.sparks.draw(look);
+    this.solid.draw({ ...look, map: this.fields.get(logo) });
   }
 }

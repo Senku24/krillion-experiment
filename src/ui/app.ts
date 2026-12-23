@@ -4,17 +4,18 @@
  */
 import type { Sound, Voice } from '../audio';
 import { facts, found, lines, logs, premise, ui, type FoundId } from '../content/story';
-import { dayNumber, msToNextDive, promptsFor, type Bank } from '../game/daily';
+import { index, load } from '../content/bank';
+import { dailyCode, dayNumber, deal, decode, msToNextDive, remember } from '../game/deal';
 import * as dive from '../game/dive';
 import type { DiveState } from '../game/dive';
 import { shareText } from '../game/share';
 import type { Settings, Store } from '../game/store';
 import { KM_PER_POINT, ROUNDS, TIERS, tier, type Mark, type Prompt, type TierId } from '../game/types';
-import { LOGO_PATHS, type LogoId } from '../world/logos';
+import { LIGHTS, type LightId } from '../world/logos';
 import type { ResidentId, StageEvents } from '../world/stage';
 import type { World } from '../world/world';
 import { $, fill, h, number } from './dom';
-import { dateOf, openArchive, openHowto, openLogs, openSettings, rules, unlockedLogs, type SheetHost } from './sheets';
+import { dateOf, openDaily, openHowto, openLogs, openSettings, rules, type SheetHost } from './sheets';
 
 /** The picture starts just under the surface; the count starts at nought. */
 const UNDER = 120;
@@ -41,7 +42,13 @@ export function resolveMotion(s: Settings): boolean {
   return s.reducedMotion === 'on' || (s.reducedMotion === 'auto' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
-export const avatarOf = (s: Settings): LogoId => (Object.hasOwn(LOGO_PATHS, s.avatar) ? (s.avatar as LogoId) : 'claude');
+export const avatarOf = (s: Settings): LightId => (Object.hasOwn(LIGHTS, s.avatar) ? (s.avatar as LightId) : 'claude');
+
+/** `/?d=code` opens the dive a friend shared. */
+function sharedCode(): string | null {
+  const code = new URLSearchParams(location.search).get('d');
+  return code && decode(index, code) ? code : null;
+}
 
 export class App implements SheetHost {
   private state!: DiveState;
@@ -55,7 +62,9 @@ export class App implements SheetHost {
   private clockEls: { bar: HTMLElement; left: HTMLElement; status: HTMLElement } | null = null;
   private labels: HTMLElement[] = [];
   private counter = 0;
-  private today = dayNumber(new Date());
+  private sent = sharedCode();
+  /** The free dive that comes next, already on its way down the wire. */
+  private ready: { code: string; prompts: Promise<Prompt[]> } | null = null;
 
   private main = $('#screen');
   private depth = $('#depth');
@@ -64,7 +73,7 @@ export class App implements SheetHost {
   private strata = $('#strata');
   private mute = $<HTMLButtonElement>('#mute');
 
-  constructor(private world: World, private sound: Sound, private bank: Promise<Bank>, readonly store: Store) {
+  constructor(private world: World, private sound: Sound, readonly store: Store) {
     world.onFrame = (dt) => this.frame(dt);
     this.labels = LINE_NAMES.map((id) => {
       const el = h('li', { class: `t-${id}` }, tier(id).name);
@@ -73,11 +82,11 @@ export class App implements SheetHost {
     });
     this.mute.addEventListener('click', () => this.changed(store.saveSettings({ muted: !store.settings().muted })));
     $('#open-settings').addEventListener('click', () => { this.click(); openSettings(this); });
-    $('#open-archive').addEventListener('click', () => { this.click(); openArchive(this); });
+    $('#open-daily').addEventListener('click', () => { this.click(); openDaily(this); });
     $('#open-logs').addEventListener('click', () => { this.click(); openLogs(this); });
     $('#open-howto').addEventListener('click', () => { this.click(); openHowto(this); });
     $('#home').addEventListener('click', () => { this.click(); this.title(); });
-    $('#dive').addEventListener('click', () => { sound.unlock(); void this.begin('daily', this.due()); });
+    $('#dive').addEventListener('click', () => this.free());
     setInterval(() => this.clock(), 100);
     addEventListener('keydown', (e) => this.key(e));
     document.addEventListener('pointerdown', (e) => {
@@ -111,11 +120,39 @@ export class App implements SheetHost {
     this.mute.textContent = `${ui.settings.sound.label} ${(s.muted ? ui.settings.off : ui.settings.on).toLowerCase()}`;
     this.world.configure({ quality: s.quality, reduced: resolveMotion(s), bright: s.bright, avatar: avatarOf(s) });
     document.documentElement.classList.toggle('still', resolveMotion(s));
+    document.documentElement.style.setProperty('--ember', LIGHTS[avatarOf(s)].accent);
   }
 
-  openArchive(day: number): void {
+  openDay(day: number): void {
     this.sound.unlock();
-    void this.begin('archive', day);
+    // a daily dive begun before midnight is still that day's dive
+    const mode = day === this.today || this.store.loadRun('daily')?.day === day ? 'daily' : 'archive';
+    void this.begin(mode, day, dailyCode(index, day));
+  }
+
+  /** Carries on with the dive in hand, or starts the one a friend sent, or a new one. */
+  private free(): void {
+    this.sound.unlock();
+    const run = this.unfinished();
+    void this.begin('free', run?.day ?? this.today, run?.code ?? this.prepare().code);
+  }
+
+  private get today(): number {
+    return dayNumber(new Date());
+  }
+
+  private unfinished(): DiveState | null {
+    const run = this.store.loadRun('free');
+    return run && run.phase !== 'done' && (!this.sent || run.code === this.sent) && decode(index, run.code) ? run : null;
+  }
+
+  private prepare(): { code: string; prompts: Promise<Prompt[]> } {
+    if (!this.ready) {
+      const code = this.sent ?? deal(index, this.store.dealt()), prompts = load(code);
+      prompts.catch(() => {}); // reported when somebody presses Dive
+      this.ready = { code, prompts };
+    }
+    return this.ready;
   }
 
   private show(screen: App['screen'], ...nodes: Node[]): void {
@@ -160,37 +197,44 @@ export class App implements SheetHost {
 
   // ---- title ---------------------------------------------------------------------------------------
 
-  /** The daily dive on offer: today's, or yesterday's if midnight fell in the middle of it. */
-  private due(): number {
-    const today = dayNumber(new Date()), run = this.store.loadRun('daily');
-    return run?.day === today - 1 && run.phase !== 'idle' && run.phase !== 'done' ? run.day : today;
-  }
-
   private title(): void {
-    const back = this.screen !== 'title', day = this.due(), run = this.store.loadRun('daily');
-    this.today = dayNumber(new Date());
-    const mine = run?.day === day ? run : null;
-    $('#dive').textContent = !mine || mine.phase === 'idle' ? ui.buttons.dive : mine.phase === 'done' ? ui.buttons.seeResult : ui.buttons.resume;
-    const streak = this.store.streak(this.today).current;
-    $('#today').textContent = [dateOf(day), streak > 1 ? `${ui.streak.label} ${fill(ui.streak.many, { n: streak })}` : ''].filter(Boolean).join(' · ');
+    const back = this.screen !== 'title', streak = this.store.streak(this.today).current, { best } = this.store.totals();
+    const run = this.unfinished();
+    if (!run) this.prepare();
+    $('#dive').textContent = run ? ui.buttons.resume : ui.buttons.dive;
+    $('#today').textContent = this.sent ? ui.sent : [
+      best ? fill(ui.streak.deepest, { km: number(best) }) : '',
+      streak > 1 ? `${ui.streak.label} ${fill(ui.streak.many, { n: streak })}` : '',
+    ].filter(Boolean).join(' · ');
     this.world.invite(null);
     this.world.hover(0);
     this.show('title');
     if (back) $('#dive').focus({ preventScroll: true });
   }
 
-  private async begin(mode: dive.Mode, day: number): Promise<void> {
+  private async begin(mode: dive.Mode, day: number, code: string): Promise<void> {
     if (this.starting) return;
     this.starting = true;
     $('#dive').setAttribute('aria-busy', 'true');
-    let bank: Bank;
-    try { bank = await this.bank; } catch { $('#today').textContent = ui.errors.generic; return; } finally {
+    const ready = this.ready?.code === code ? this.ready.prompts : load(code);
+    try { this.prompts = await ready; } catch {
+      if (mode === 'free') this.ready = null; // fetch it again next time
+      $('#notice').textContent = ui.errors.offline;
+      return;
+    } finally {
       this.starting = false;
       $('#dive').removeAttribute('aria-busy');
     }
-    this.prompts = promptsFor(bank, day);
+    $('#notice').textContent = '';
+    if (mode === 'free') {
+      this.ready = this.sent = null;
+      if (location.search) history.replaceState(null, '', '/');
+    }
     const saved = this.store.loadRun(mode);
-    this.state = saved?.day === day ? saved : dive.newDive(day, mode, this.store.settings().calm);
+    // a finished daily shows its result again; a finished free dive is over
+    const keep = saved?.code === code && saved.day === day && (mode !== 'free' || saved.phase !== 'done');
+    this.state = keep ? saved : dive.newDive(day, mode, code, this.store.settings().calm);
+    this.store.saveDealt(remember(this.store.dealt(), this.prompts.map((p) => p.id)));
     if (this.state.phase === 'idle') {
       this.sound.cue('plunge');
       this.world.hover(UNDER);
@@ -297,7 +341,6 @@ export class App implements SheetHost {
   }
 
   private clock(): void {
-    if (this.screen === 'title' && this.today !== dayNumber(new Date())) this.title();
     if (this.screen !== 'round' || !this.field || !this.clockEls) return;
     const now = Date.now(), before = this.state.phase, typed = this.field.value;
     this.put(dive.tick(this.state, this.prompt, now, typed));
@@ -328,9 +371,9 @@ export class App implements SheetHost {
     this.show('fall', h('p', { class: 'note' }, note));
     this.sound.cue('release');
     if (note) this.say(note);
-    const { round, day } = this.state;
+    const { round, code } = this.state;
     void this.world.drop(mark.answer ?? (typed.trim() || '…'), mark.tier, mark.points, from).then(() => {
-      if (this.screen !== 'fall' || this.state.round !== round || this.state.day !== day) return;
+      if (this.screen !== 'fall' || this.state.round !== round || this.state.code !== code) return;
       this.put(dive.landed(this.state));
       this.landing();
     });
@@ -350,7 +393,7 @@ export class App implements SheetHost {
     this.show('landing', h('section', { class: 'block' },
       h('p', { class: 'answer' }, mark.answer ?? ui.end.noAnswer),
       h('h2', { class: `tier t-${mark.tier}` }, tier(mark.tier).name, ' ', h('span', {}, fill(ui.reveal.points, { points: mark.points }))),
-      h('p', { class: 'line' }, pickLine(mark.tier, state.day * 7 + state.round * 3 + 1000)),
+      h('p', { class: 'line' }, pickLine(mark.tier, (parseInt(state.code, 36) % 997) + state.round * 3)),
       h('div', { class: 'others' }, h('h3', { class: 'wide' }, ui.reveal.couldHaveSaid),
         say(ui.reveal.obviousPicks, ['obvious', 'overfit'], 2), say(ui.reveal.deepPicks, ['longtail', 'strange'], 2)),
       next,
@@ -377,25 +420,27 @@ export class App implements SheetHost {
     const { state } = this, points = dive.score(state), km = points * KM_PER_POINT, id = finder(km), who = found[id];
     this.world.hover(UNDER + km);
     if (id !== 'nothing') { this.world.invite(id, true); if (fresh) this.sound.call(id, 0.1); }
-    const daily = state.mode === 'daily', streak = this.store.streak(this.today);
-    const share = h('button', { type: 'button', class: 'main', onclick: () => void this.share(share) }, ui.buttons.share);
-    const log = first ? logs[unlockedLogs(this.store) - 1] : undefined;
-    const isNewLog = log && Object.keys(this.store.history()).length <= logs.length;
+    const daily = state.mode === 'daily', free = state.mode === 'free', streak = this.store.streak(this.today), totals = this.store.totals();
+    if (!this.unfinished()) this.prepare();
+    const again = h('button', { type: 'button', class: 'main', onclick: () => this.free() }, free ? ui.buttons.again : ui.buttons.random);
+    const share = h('button', { type: 'button', class: 'text', onclick: () => void this.share(share) }, ui.buttons.share);
+    const log = first ? logs[totals.dives - 1] : undefined;
     const countdown = h('span', { class: 'countdown' });
     const heading = h('h2', { class: 'who', tabindex: '-1' }, who.title);
     this.show('end', h('section', { class: 'block result' },
-      daily ? false : h('p', { class: 'quiet' }, fill(ui.archive.banner, { date: dateOf(state.day) })),
+      !free && h('p', { class: 'quiet' }, fill(ui.daily.banner, { date: dateOf(state.day) })),
       h('p', { class: 'quiet' }, ui.end.heading),
       heading,
       h('p', { class: 'line' }, who.text),
       h('p', { class: 'total' }, fill(ui.end.depth, { km: number(km) })),
       h('p', { class: 'row' }, h('span', { class: 'glyphs', 'aria-hidden': 'true' }, ...state.marks.map((m) => h('span', { class: `mark m-${m.tier} t-${m.tier}` }))), h('span', {}, fill(ui.end.score, { points }))),
-      h('div', { class: 'row' }, share, h('button', { type: 'button', class: 'text', onclick: () => { this.click(); openArchive(this); } }, ui.buttons.archive),
+      h('div', { class: 'row' }, again, share, h('button', { type: 'button', class: 'text', onclick: () => { this.click(); openDaily(this); } }, ui.buttons.daily),
         h('button', { type: 'button', class: 'text', onclick: () => { this.click(); this.title(); } }, ui.buttons.back)),
-      daily && h('p', { class: 'row quiet' },
+      h('p', { class: 'row quiet' },
         h('span', {}, `${ui.streak.label}: ${streak.current > 1 ? fill(ui.streak.many, { n: streak.current }) : streak.current ? ui.streak.one : ui.streak.none}`),
-        h('span', {}, `${ui.countdown.label} `, countdown)),
-      isNewLog && h('article', { class: 'log' }, h('p', { class: 'quiet' }, ui.end.newLog), h('h3', {}, log.title), h('p', {}, log.text)),
+        h('span', {}, fill(ui.streak.deepest, { km: number(totals.best) })),
+        daily && h('span', {}, `${ui.countdown.label} `, countdown)),
+      log && h('article', { class: 'log' }, h('p', { class: 'quiet' }, ui.end.newLog), h('h3', {}, log.title), h('p', {}, log.text)),
       h('h3', {}, ui.buttons.answers),
       h('p', { class: 'quiet' }, ui.end.answerSheetNote),
       ...state.marks.map((m, i) => this.sheetRow(this.prompts[i]!, m)),
@@ -407,7 +452,7 @@ export class App implements SheetHost {
       const paint = () => {
         const s = Math.floor(msToNextDive(new Date()) / 1000), two = (n: number) => String(n).padStart(2, '0');
         countdown.textContent = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
-        if (dayNumber(new Date()) !== state.day) countdown.parentElement!.textContent = ui.countdown.ready;
+        if (this.today !== state.day) countdown.parentElement!.textContent = ui.countdown.ready;
       };
       paint();
       const timer = setInterval(() => (countdown.isConnected ? paint() : clearInterval(timer)), 1000);
@@ -430,7 +475,8 @@ export class App implements SheetHost {
 
   private async share(button: HTMLButtonElement): Promise<void> {
     this.click();
-    const text = shareText(this.state.day, this.state.marks, `${location.origin}/`);
+    const { mode, day, code, marks } = this.state;
+    const text = shareText(mode === 'free' ? '' : day > 0 ? `#${day}` : ui.buttons.daily.toLowerCase(), marks, `${location.origin}/?d=${code}`);
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ text }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
     }

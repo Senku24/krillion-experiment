@@ -3,11 +3,12 @@
  * /lab.html?km=700&show=blossom&close=1&t=6&tension=.8&word=axolotl&tier=rare&at=2.4
  */
 import { tier as tierOf, type TierId } from './game/types';
+import type { LightId } from './world/logos';
 import { Stage, type ResidentId } from './world/stage';
 
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => Number(q.get(k) ?? d);
-const stage = new Stage(document.querySelector('canvas')!, { quality: 'high', reduced: q.has('reduced'), bright: false, avatar: 'claude' }, { line() {}, twist() {}, land() {} });
+const stage = new Stage(document.querySelector('canvas')!, { quality: 'high', reduced: q.has('reduced'), bright: false, avatar: (q.get('light') ?? 'claude') as LightId }, { line() {}, twist() {}, land() {} });
 stage.resize(innerWidth, innerHeight, num('dpr', devicePixelRatio));
 stage.complete();
 stage.hover(num('km', 0), true);

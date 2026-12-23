@@ -8,7 +8,7 @@ export const faq = [
   {
     question: 'What is Longtail?',
     answer:
-      'Longtail is a free daily word game played in the browser. You get seven prompts, the same ones as everyone else that day, and name one thing for each. The less predictable your answer, the deeper you sink. The bottom is at 7,000 km.',
+      'Longtail is a free word game played in the browser. Each dive gives you seven random prompts, and you name one thing for each. The less predictable your answer, the deeper you sink. The bottom is at 7,000 km.',
   },
   {
     question: 'How do you play Longtail?',
@@ -23,22 +23,27 @@ export const faq = [
   {
     question: 'Who decides how rare an answer is?',
     answer:
-      'An AI model does. It judged how predictable each answer is, and a second pass reviewed the tiers. They are not based on what other players typed, and no player statistics are involved. It is an opinion, so you will sometimes disagree with it.',
+      'An AI model judged the main lists, and a second pass reviewed them. The longer lists behind them come from Wikidata and WordNet, ranked by how widely known each thing is. No player statistics are involved. It is an opinion, so you will sometimes disagree with it.',
   },
   {
     question: 'Why was my answer not accepted?',
     answer:
-      'It is probably not on our list. Each prompt has a fixed set of accepted answers, and no list is complete. Small typos and plurals are usually fine. An unknown answer costs no points, so try another before the clock runs out. Repeats within a dive are refused.',
+      'It is probably not on our list. Lists run from a few hundred answers to several thousand, but none is complete. Small typos, plurals and extra words are usually fine. An unknown answer costs no points, so try another before the clock runs out. Repeats within a dive are refused.',
   },
   {
-    question: 'Can I play past dives?',
+    question: 'Is there a daily limit?',
     answer:
-      'Yes. Past days are in the Archive, and you can play them whenever you like. Archive dives do not affect your streak. The daily dive changes at midnight in your own time zone, and there is one a day.',
+      'No. You can dive as often as you like, and the game picks prompts you have not seen before it repeats any. There is also a daily dive with the same seven prompts for everyone, which changes at midnight in your own time zone.',
+  },
+  {
+    question: 'Can I send a friend the same prompts?',
+    answer:
+      'Yes. Press Share at the end of a dive. The link in the message opens the same seven prompts, without showing your answers.',
   },
   {
     question: 'Do I need an account or an internet connection?',
     answer:
-      'You need no account. You need a connection to load the page, but after that the game runs in your browser and checks answers there, with no game server. Your streak and results are saved in that browser only. Clearing its data erases them.',
+      'You need no account. You need a connection to load the page, but each dive after that fetches one small file per prompt. Answers are checked in your browser, with no game server. Your streak and results are saved in that browser only. Clearing its data erases them.',
   },
   {
     question: 'Was Longtail made with AI?',
@@ -48,6 +53,6 @@ export const faq = [
   {
     question: 'Is Longtail connected to Krillion or any AI company?',
     answer:
-      'No. Longtail is an unofficial fan project. It was inspired by Krillion, for the daily dive, and Slopwater, for the light and sound. Some creatures are based on AI company logos, which belong to their owners. None of those companies made or endorsed it.',
+      'No. Longtail is an unofficial fan project. It was inspired by Krillion, for the dive, and Slopwater, for the light and sound. Some creatures are based on AI company logos, which belong to their owners. None of those companies made or endorsed it.',
   },
 ] as const satisfies readonly FaqEntry[];

@@ -373,18 +373,21 @@ export const found = {
 export const ui = {
   title: 'Longtail',
   tagline: 'Say something unlikely.',
+  /** Beside the Dive button when the page was opened from a shared link. */
+  sent: 'Somebody sent you this one.',
 
   buttons: {
     dive: 'Dive',
     resume: 'Carry on',
-    seeResult: "Today's result",
+    again: 'Dive again',
+    random: 'Random dive',
     submit: 'Drop it',
     skip: 'Skip',
     next: 'Next prompt',
     finish: 'See what found you',
     share: 'Share',
     copy: 'Copy',
-    archive: 'Archive',
+    daily: 'Daily',
     logs: 'Logs',
     settings: 'Settings',
     howto: 'How to play',
@@ -442,22 +445,22 @@ export const ui = {
     one: '1 day',
     many: '{n} days',
     label: 'Streak',
-    best: 'Best: {n}',
+    deepest: 'Deepest {km} km',
   },
 
   countdown: {
-    label: 'Next dive in',
-    ready: "There's a new dive.",
+    label: 'Next daily in',
+    ready: "There's a new daily.",
   },
 
-  archive: {
-    heading: 'Archive',
-    note: "Old dives. They don't count towards your streak.",
-    empty: 'No old dives yet. Today is the first.',
+  daily: {
+    heading: 'Daily',
+    note: "The same seven prompts for everyone, once a day. Old ones don't count towards your streak.",
+    today: 'Today',
     unplayed: 'Not played',
     inProgress: 'Half finished',
     played: '{km} km',
-    banner: 'Archive dive, {date}',
+    banner: 'Daily dive, {date}',
   },
 
   logs: {
@@ -479,7 +482,7 @@ export const ui = {
     quality: { label: 'Quality', help: 'Turn it down if your fan comes on.' },
     qualityOptions: { auto: 'Auto', low: 'Low', high: 'High' },
     light: { label: 'Light', help: "Brightens the picture if it's too dark to see." },
-    avatar: { label: 'Your light', help: 'Who falls. It changes nothing else.' },
+    avatar: { label: 'Your light', help: 'Who falls, and what colour the water is around it.' },
     reset: { label: 'Erase progress', help: 'Deletes your streak, dives and logs from this browser.' },
     resetConfirm: "Erase everything? You can't undo this.",
   },
@@ -487,6 +490,7 @@ export const ui = {
   errors: {
     noWebGL: "Your browser can't draw the sea. The game still works.",
     contextLost: 'The picture stopped. The game still works. Reload to get it back.',
+    offline: "Couldn't load the prompts. Check your connection and try again.",
     storageBlocked: "Your browser won't let us save. You can play, but we'll forget.",
     noScript: 'Longtail needs JavaScript.',
     generic: 'Something broke. Reload. Your dive is saved.',

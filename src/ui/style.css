@@ -12,7 +12,7 @@
   --text: #edf2f2;
   --soft: #aebcc0;
   --hair: rgb(237 242 242 / 0.28);
-  --ember: #ff9d63;
+  --ember: #ff9d63; /* the falling light's colour: see LIGHTS */
   --pad: clamp(20px, 4vw, 56px);
   --miss: #9aa6ab; --obvious: #f2c49a; --overfit: #e9b949; --likely: #7fcfe0;
   --uncommon: #74eab0; --rare: #b9a5ff; --strange: #ff8b9f; --longtail: #ffd37a;
@@ -35,8 +35,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 button { min-height: 44px; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-.main { padding: 0.6rem 1.5rem; background: var(--ember); color: #1a0b03; font-weight: 600; border-radius: 3px; text-shadow: none; transition: background 0.15s, transform 0.15s; }
-.main:hover { background: #ffb68a; }
+.main { padding: 0.6rem 1.5rem; background: var(--ember); color: var(--ink); font-weight: 600; border-radius: 3px; text-shadow: none; transition: background 0.15s, transform 0.15s; }
+.main:hover { background: color-mix(in srgb, var(--ember), white 30%); }
 .main:active { transform: translateY(1px); }
 .text { padding: 0.5rem 0; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; text-decoration-color: var(--hair); }
 .text:hover { text-decoration-color: currentColor; }

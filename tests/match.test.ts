@@ -11,6 +11,7 @@ const prompt: Prompt = {
     'apollo 11', 'planet', 'planes', 'crème brûlée', 'salt & pepper',
   ].map((text) => ({ text, tier: 'likely' as const, aliases: [] as string[] })))
     .concat([{ text: 'dragon fruit', tier: 'likely', aliases: ['pitaya'] }]),
+  wide: [{ text: 'fire engine', tier: 'rare', aliases: ['fire truck'] }, { text: 'mango', tier: 'strange', aliases: [] }, { text: 'New Zealand', tier: 'rare', aliases: [] }],
 };
 
 const landsOn = (typed: string) => {
@@ -32,16 +33,25 @@ describe('grade', () => {
 
   test.each([
     ['mnago', 'mango~'], ['rasberry', 'raspberry~'], ['rasberries', 'raspberry~'], ['strawbrry', 'strawberry~'],
-    ['stawbery', 'unknown'], ['stawberry', 'strawberry~'], ['kiwii', 'kiwi~'],
+    ['stawbery', 'unknown'], ['planez', 'planet~'], ['stawberry', 'strawberry~'], ['kiwii', 'kiwi~'],
   ])('typo %j', (typed, result) => expect(landsOn(typed)).toBe(result));
 
   test.each([
     'gla', 'bu', 'mose', // too short
     'beard', 'tango', 'Nigeria', // other real words
     'apollo 13', // another number
-    'planez', // equally close to two answers
     '', '  the  ',
   ])('refuses %j', (typed) => expect(landsOn(typed)).toBe('unknown'));
+
+  test('the wide list gives back the name that was typed, and loses to the hand-written one', () => {
+    expect(landsOn('fire trucks')).toBe('fire truck');
+    expect(grade(prompt, 'mango', [])).toMatchObject({ answer: { tier: 'likely' } });
+  });
+
+  test.each([
+    ['big red bus', 'bus~'], ['a glass of water', 'glass~'], ['horse made of wood', 'horse~'], ['rusty kitchen knives', 'knife~'],
+    ['old zealand', 'unknown'], ['upper austria', 'unknown'], // names do not work this way
+  ])('the head noun counts: %j', (typed, result) => expect(landsOn(typed)).toBe(result));
 
   test('an exact answer is never corrected to a neighbour', () => {
     expect(landsOn('pear')).toBe('pear');
@@ -64,12 +74,12 @@ describe('grade', () => {
     ['Name a planet, moon or other object in our solar system.', 'Mars', 'planet mars'],
     ['Name a science fiction film.', 'The Matrix', 'matrix movie'], ['Name an ice cream flavour.', 'vanilla', 'vanilla ice cream'],
   ])('%s: %s lands from %j', (text, answer, typed) => {
-    const p: Prompt = { id: 'q', text, answers: [answer, 'Mount Elbert'].map((t) => ({ text: t, tier: 'rare', aliases: [] })) };
+    const p: Prompt = { id: 'q', text, answers: [answer, 'Mount Elbert'].map((t) => ({ text: t, tier: 'rare', aliases: [] })), wide: [] };
     expect(grade(p, typed, [])).toMatchObject({ kind: 'hit', answer: { text: answer }, corrected: false });
   });
 
   test('a category word is dropped only at the ends, only for its own prompt, and only onto an exact answer', () => {
-    const p: Prompt = { id: 'q', text: 'Name a river.', answers: ['Red River', 'Red', 'Thames'].map((t) => ({ text: t, tier: 'rare', aliases: [] })) };
+    const p: Prompt = { id: 'q', text: 'Name a river.', answers: ['Red River', 'Red', 'Thames'].map((t) => ({ text: t, tier: 'rare', aliases: [] })), wide: [] };
     expect(grade(p, 'red river', [])).toMatchObject({ answer: { text: 'Red River' } });
     for (const typed of ['river', 'river tems', 'lake thames', 'red river thames']) expect(grade(p, typed, []).kind).toBe('unknown');
   });

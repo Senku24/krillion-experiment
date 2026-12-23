@@ -1,19 +1,19 @@
-/** The dialogs: how to play, archive, logs, settings. */
+/** The dialogs: how to play, daily dives, logs, settings. */
 import { howto, logs, ui } from '../content/story';
-import { dayNumber } from '../game/daily';
+import { dayNumber } from '../game/deal';
 import type { Settings, Store } from '../game/store';
 import { KM_PER_POINT } from '../game/types';
-import { AVATARS, type LogoId } from '../world/logos';
+import { LIGHTS } from '../world/logos';
 import { fill, h, number } from './dom';
 
 export interface SheetHost {
   store: Store;
-  openArchive(day: number): void;
+  openDay(day: number): void;
   changed(settings: Settings): void;
   click(): void;
 }
 
-/** Days on offer before the first public dive, so the archive is never empty. */
+/** Days on offer before the first public dive, so there is always something to go back to. */
 const REHEARSALS = 14;
 const DAY = 86_400_000;
 
@@ -40,20 +40,20 @@ export function openHowto(host: SheetHost): void {
   openSheet(ui.buttons.howto, host, () => [rules(), h('p', { class: 'quiet' }, h('a', { href: '/faq/' }, ui.buttons.faq))]);
 }
 
-export function openArchive(host: SheetHost): void {
-  const today = dayNumber(new Date()), history = host.store.history(), run = host.store.loadRun('archive');
-  openSheet(ui.archive.heading, host, (close) => [
-    h('p', { class: 'quiet' }, ui.archive.note),
-    h('ul', { class: 'days' }, ...Array.from({ length: Math.min(60, today - 1 + REHEARSALS) }, (_, i) => {
-      const day = today - 1 - i, past = history[day];
-      const state = past ? fill(ui.archive.played, { km: number(past.score * KM_PER_POINT) })
-        : run?.day === day && run.phase !== 'idle' ? ui.archive.inProgress : ui.archive.unplayed;
-      return h('li', {}, h('button', { type: 'button', onclick: () => { close(); host.openArchive(day); } }, h('span', {}, dateOf(day)), h('span', { class: 'quiet' }, state)));
+export function openDaily(host: SheetHost): void {
+  const today = dayNumber(new Date()), history = host.store.history(), runs = [host.store.loadRun('daily'), host.store.loadRun('archive')];
+  openSheet(ui.daily.heading, host, (close) => [
+    h('p', { class: 'quiet' }, ui.daily.note),
+    h('ul', { class: 'days' }, ...Array.from({ length: Math.min(60, today + REHEARSALS) }, (_, i) => {
+      const day = today - i, past = history[day];
+      const state = past ? fill(ui.daily.played, { km: number(past.score * KM_PER_POINT) })
+        : runs.some((r) => r?.day === day && r.phase !== 'idle') ? ui.daily.inProgress : ui.daily.unplayed;
+      return h('li', {}, h('button', { type: 'button', onclick: () => { close(); host.openDay(day); } }, h('span', {}, i ? dateOf(day) : ui.daily.today), h('span', { class: 'quiet' }, state)));
     })),
   ]);
 }
 
-export const unlockedLogs = (store: Store): number => Math.min(logs.length, Object.keys(store.history()).length);
+const unlockedLogs = (store: Store): number => Math.min(logs.length, store.totals().dives);
 
 export function openLogs(host: SheetHost): void {
   const open = unlockedLogs(host.store);
@@ -101,7 +101,7 @@ export function openSettings(host: SheetHost): void {
       toggle(copy.reducedMotion, still, (on) => save({ reducedMotion: on ? 'on' : 'off' })),
       toggle(copy.light, s.bright, (bright) => save({ bright })),
       pick(copy.quality, s.quality, [['auto', copy.qualityOptions.auto], ['low', copy.qualityOptions.low], ['high', copy.qualityOptions.high]], (quality) => save({ quality })),
-      pick<LogoId>(copy.avatar, s.avatar as LogoId, AVATARS, (avatar) => save({ avatar })),
+      pick(copy.avatar, s.avatar, Object.entries(LIGHTS).map(([id, l]) => [id, l.name] as const), (avatar) => save({ avatar })),
       h('div', { class: 'setting' }, h('span', {}, erase, h('small', {}, copy.reset.help))),
     ];
   });

@@ -1,0 +1,134 @@
+# bird
+likely: birdie; chick; chicken; cock; cockerel; rooster; hen; duckling; gosling; cygnet; owlet; eaglet; baby bird; songbird; sea bird; seabird; water bird; bird of prey; raptor; wild bird; garden bird
+uncommon: mallard duck; barn owl; snowy owl; tawny owl; bald eagle; golden eagle; house sparrow; blue tit; great tit; robin redbreast; redbreast; jungle fowl; myna; mynah; koel; cuckoo; bulbul; parakeet; budgie; love bird; wood pigeon; rock dove; herring gull; sea gull
+rare: chiriya; kauwa; kabutar; mor; tota; maina; gauraiya; bater; titar; chidiya; yankee blue jay; cardinal; redbird; mockingbird; chickadee; hummer; turkey vulture; buzzard; roadrunner; woody woodpecker; jackdaw; rook; jay; thrush; blackbird; wren; dunnock; goldfinch; chaffinch
+strange: tweety; big bird; donald duck; penguin chick; emu; ostrich; kiwi; dodo; moa; phoenix; fowl; poultry; waterfowl; wader; finch
+# tree
+likely: christmas tree; xmas tree; apple tree; pear tree; cherry tree; plum tree; orange tree; lemon tree; mango tree; banana tree; coconut tree; palm tree; oak tree; pine tree; fruit tree; nut tree; bonsai; conker tree
+uncommon: horse chestnut; sweet chestnut; silver birch; weeping willow; pussy willow; scots pine; fir tree; spruce tree; evergreen; conifer; deciduous tree; blossom tree; cherry blossom; sakura; rubber tree; money tree; date tree; fig tree; guava tree; papaya tree; jackfruit tree; tamarind tree
+rare: peepal; pipal; neem; banyan tree; bargad; aam; ashoka; gulmohar; amaltas; sheesham; sagwan; teak; sandalwood; chandan; arjuna; jamun; amla tree; imli; drumstick tree; moringa; areca; supari
+strange: family tree; redwood tree; giant sequoia; joshua tree; monkey puzzle; holly; hawthorn; rowan; yew; dogwood; magnolia tree; maple tree; olive tree; almond tree; walnut tree; peach tree; apricot tree; lime tree; cocoa tree; coffee tree; wattle; gum tree
+# insect
+likely: bug; creepy crawly; minibeast; ant; bee; fly; wasp; moth; beetle; butterfly; mosquito; mozzie; skeeter; greenfly; blackfly; bluebottle
+uncommon: honey bee; bumble bee; queen bee; drone; worker ant; fire ant; red ant; black ant; carpenter ant; white ant; daddy long legs; crane fly; horsefly; fruit fly; house fly; woodlouse; lady bird; lady beetle; glow worm; june bug; stink bug; shield bug; bed bug; water boatman; pond skater
+rare: macchar; makhi; chinti; titli; jhingur; khatmal; cockroach; roach; louse; head lice; nit; flea; caterpillar; maggot; grub; larva; silkworm; silverfish; earwig; termite; thrips; leafhopper; cricket; katydid; mantis
+strange: spider; centipede; millipede; worm; tick; mite; scorpion; slug; snail; jiminy cricket; cootie; firebug; dung beetle; stag beetle; rhinoceros beetle; potato bug; pill bug; roly poly; hornet moth
+# sea-creature
+likely: fish; shark; whale; dolphin; octopus; crab; jellyfish; starfish; seal; turtle; lobster; prawn; shrimp; squid; seahorse
+uncommon: great white; great white shark; hammerhead; whale shark; blue whale; killer whale; orca; humpback; sperm whale; sea turtle; sting ray; manta ray; electric eel; eel; clown fish; nemo; dory; swordfish; puffer fish; blowfish; angler fish
+rare: coral; sponge; anemone; sea anemone; sea urchin; urchin; sea cucumber; sea slug; nudibranch; mussel; clam; oyster; scallop; cockle; winkle; whelk; barnacle; krill; plankton; hermit crab; king crab; crayfish; cuttlefish
+strange: mermaid; kraken; sea monster; megalodon; spongebob; patrick; squidward; walrus; sea lion; penguin; otter; sea otter; manatee; dugong; sea cow; narwhal; beluga; porpoise; sea snake; seaweed; sand dollar; tuna; cod; salmon; sardine; mackerel
+# dog-breed
+likely: alsatian; labrador; lab; german shepherd; poodle; bulldog; pug; beagle; husky; rottweiler; chihuahua; boxer; golden retriever; goldie; sausage dog; dachshund; shih tzu; doberman; dobermann; pitbull; pit bull; dalmatian
+uncommon: staffy; staffie; staffordshire bull terrier; jack russell; westie; scottie; yorkie; frenchie; french bulldog; cocker spaniel; springer spaniel; cavalier king charles; king charles spaniel; border collie; sheepdog; old english sheepdog; collie; lassie; greyhound; whippet; corgi; pomeranian; pom; maltese; bichon; schnauzer
+rare: cockapoo; cavapoo; labradoodle; goldendoodle; puggle; maltipoo; spitz; indian spitz; pariah; indie dog; indian pariah dog; rajapalayam; mudhol hound; kombai; chippiparai; desi dog; lhasa apso; st bernard; saint bernard; great dane; mastiff; american bully; xl bully
+strange: mutt; mongrel; crossbreed; heinz 57; hound; terrier; spaniel; retriever; wolfhound; bloodhound; foxhound; police dog; guide dog; snoopy; scooby doo; puppy; lurcher; akita; shiba; doge
+# flower
+likely: rose; red rose; lily; daisy; tulip; sunflower; daffodil; lotus; orchid; jasmine; marigold; poppy; bluebell; violet; lavender
+uncommon: buttercup; dandelion; snowdrop; crocus; hyacinth; carnation; chrysanthemum; mum; pansy; petunia; geranium; peony; iris; lilac; primrose; foxglove; forget me not; hibiscus; magnolia; blossom
+rare: genda; gulab; kamal; mogra; chameli; champa; raat ki rani; parijat; shevanti; sevanti; kaner; gudhal; rajnigandha; tuberose; bougainvillea; frangipani; plumeria; periwinkle; sadabahar; aparajita
+strange: weed; bouquet; bloom; wildflower; flour; cauliflower; broccoli; venus flytrap; rafflesia; corpse flower; titan arum; sweet pea; snapdragon; busy lizzie; cornflower; bird of paradise; honeysuckle; wisteria; camellia; gardenia; dahlia; freesia; gerbera; aster; zinnia; begonia; cosmos; clover; heather; anemone; amaryllis; gladiolus; azalea; rhododendron
+# fish
+likely: goldfish; shark; salmon; cod; tuna; clownfish; trout; sardine; mackerel; catfish; piranha; swordfish; haddock; nemo
+uncommon: fish finger; fish and chips fish; plaice; pollock; hake; kipper; herring; sprat; whitebait; anchovy; pilchard; sea bass; basa; tilapia; sea bream; carp; koi carp; pike; perch; flounder; sole; monkfish; skate; ray; eel
+rare: rohu; katla; catla; hilsa; ilish; pomfret; paplet; surmai; kingfish; bangda; rawas; mahseer; bombil; bombay duck; vanjaram; seer fish; singhara; magur; mrigal; meen; machli
+strange: dory; guppy; tetra; betta; fighting fish; angel fish; molly; neon fish; flying fish; puffer; rainbow fish; jellyfish; starfish; silverfish; stickleback; minnow; bass; sturgeon; barracuda; marlin; grouper; snapper; mahi mahi; halibut; turbot; sunfish; lionfish; stonefish; hammerhead; great white
+# african-animal
+likely: lion; elephant; giraffe; zebra; hippo; rhino; cheetah; leopard; gorilla; monkey; crocodile; hyena; buffalo
+uncommon: simba; african elephant; black rhino; white rhino; water buffalo; cape buffalo; chimp; chimpanzee; baboon; ape; wild dog; painted dog; jackal; warthog; pumbaa; meerkat; timon; antelope; gazelle; wildebeest; gnu; deer; impala; ostrich; flamingo
+rare: springbok; kudu; oryx; eland; nyala; waterbuck; dik dik; okapi; bongo; lemur; aardvark; pangolin; porcupine; honey badger; serval; caracal; mongoose; bush baby; genet; civet; vulture; secretary bird; hornbill; mamba; cobra; python
+strange: croc; snake; tortoise; chameleon; dung beetle; tsetse fly; mosquito; fennec; camel; donkey; wild ass; big cat; wild cat; nile monitor; marabou; guinea fowl; bat; shoebill; hartebeest; topi; duiker; klipspringer; hyrax; dassie
+# reptile
+likely: snake; lizard; crocodile; turtle; tortoise; alligator; chameleon; gecko; iguana; komodo dragon
+uncommon: croc; gator; python; cobra; king cobra; rattlesnake; viper; boa; anaconda; adder; grass snake; slow worm; skink; monitor; monitor lizard; bearded dragon; terrapin; sea turtle
+rare: house lizard; chipkali; garden lizard; girgit; saanp; magar; gharial; caiman; tuatara; agama; anole; basilisk; frilled lizard; thorny devil; horned lizard; gila monster; blue tongue; wall lizard; sand lizard; common lizard
+strange: dinosaur; t rex; dragon; serpent; ninja turtle; frog; toad; newt; salamander; axolotl; flying lizard; draco; snapping turtle; box turtle; giant tortoise; leatherback; mamba; krait; russell's viper; corn snake; garter snake; sea snake
+# horse-breed
+likely: arabian; arab; shetland; shetland pony; thoroughbred; clydesdale; shire horse; mustang; appaloosa; friesian
+uncommon: quarter horse; american quarter horse; welsh pony; welsh cob; cob; connemara; exmoor; dartmoor; new forest pony; highland pony; fell pony; dales pony; suffolk punch; percheron; belgian; hanoverian; andalusian; lipizzaner; palomino; pinto
+rare: marwari; kathiawari; manipuri pony; spiti; zanskari; bhutia; akhal teke; haflinger; fjord; icelandic; falabella; morgan; tennessee walker; standardbred; paint horse; warmblood; trakehner; lusitano
+strange: pony; horse; unicorn; pegasus; donkey; mule; zebra; wild horse; brumby; race horse; racehorse; draught horse; war horse; skewbald; piebald; bay; chestnut; dun; roan; gypsy vanner; vanner; miniature horse; mini horse; black beauty
+# mushroom
+likely: button mushroom; field mushroom; toadstool; fly agaric; portobello; shiitake; truffle; oyster mushroom; chestnut mushroom; porcini; mould; yeast
+uncommon: white mushroom; cup mushroom; closed cup; flat mushroom; baby button; portabella; portabello; cremini; chanterelle; morel; enoki; death cap; puffball; magic mushroom; shroom; penicillin; penicillium; ringworm; athlete's foot; mildew
+rare: khumb; khumbi; guchhi; dhingri; kukurmutta; paddy straw mushroom; straw mushroom; milky mushroom; reishi; lion's mane; maitake; hen of the woods; chicken of the woods; turkey tail; cordyceps; destroying angel; inky cap; shaggy ink cap; parasol; stinkhorn
+strange: black mould; bread mould; blue cheese mould; thrush; candida; dry rot; rust; smut; lichen; fungi; fungus; wild mushroom; poisonous mushroom; red mushroom; mario mushroom; super mushroom; quorn; marmite yeast; baker's yeast; brewer's yeast; king oyster; wood ear; beech mushroom; honey fungus; jelly ear; bracket fungus; amanita; athlete foot
+# gemstone
+likely: diamond; ruby; emerald; sapphire; pearl; amethyst; opal; topaz; jade; crystal
+uncommon: aquamarine; garnet; peridot; turquoise; citrine; onyx; quartz; rose quartz; moonstone; amber; lapis lazuli; lapis; tanzanite; blood diamond; pink diamond; black diamond; blue sapphire; star sapphire
+rare: heera; manik; panna; neelam; moti; pukhraj; gomed; moonga; coral; lehsunia; cat's eye; firoza; agate; jasper; carnelian; obsidian; malachite; tiger's eye; bloodstone; hematite; labradorite; sunstone
+strange: birthstone; gem; jewel; rock; stone; mineral; crystal ball; kryptonite; infinity stone; cubic zirconia; zircon; moissanite; rhinestone; diamante; swarovski; spinel; tourmaline; morganite; alexandrite; kunzite; iolite; sodalite; aventurine; fluorite; selenite; pyrite; fool's gold; gold; silver
+# mammal
+likely: human; dog; cat; whale; dolphin; bat; elephant; lion; tiger; monkey; horse; cow; mouse; rabbit; kangaroo; platypus; bear; pig; sheep
+uncommon: person; people; man; woman; baby; me; you; humans; homo sapien; homo sapiens; puppy; kitten; bunny; doggy; kitty; calf; foal; lamb; piglet; cub; goat; deer; fox; wolf; squirrel; rat; hedgehog; otter; seal; panda; koala
+rare: polar bear; grizzly; brown bear; gorilla; chimp; orangutan; ape; sloth; skunk; raccoon; badger; beaver; mole; shrew; vole; weasel; stoat; ferret; mongoose; camel; llama; yak; buffalo; bison; moose; elk; reindeer
+strange: echidna; armadillo; anteater; pangolin; porcupine; possum; opossum; wombat; wallaby; tasmanian devil; walrus; manatee; narwhal; orca; porpoise; lemur; meerkat; hyena; giraffe; zebra; hippo; rhino; donkey; mule; hamster; guinea pig; gerbil; mammoth; aardvark; shrew mouse
+# snake
+likely: cobra; python; anaconda; rattlesnake; viper; boa constrictor; black mamba; adder; grass snake; king cobra
+uncommon: mamba; boa; rattler; diamondback; green mamba; coral snake; corn snake; garter snake; sea snake; tree snake; water snake; whip snake; vine snake; pit viper; krait; russell's viper; ball python; royal python; burmese python; reticulated python
+rare: naag; nagin; saanp; common krait; saw scaled viper; rat snake; dhaman; indian cobra; spectacled cobra; checkered keelback; sand boa; wolf snake; kukri snake; green snake; flying snake; king snake; milk snake; smooth snake; hognose; cottonmouth; water moccasin; copperhead; taipan
+strange: kaa; nagini; basilisk; serpent; hydra; medusa; jormungandr; voldemort's snake; sir hiss; slytherin; snake and ladder snake; slow worm; glass snake; eel; sidewinder; bushmaster; fer de lance; gaboon viper; puff adder; death adder; tiger snake; brown snake; blind snake; worm snake
+# australian-animal
+likely: kangaroo; koala; wombat; platypus; dingo; emu; crocodile; wallaby; kookaburra; tasmanian devil; echidna; snake; spider; shark
+uncommon: roo; joey; koala bear; croc; saltie; saltwater crocodile; freshie; duck billed platypus; spiny anteater; possum; sugar glider; quokka; bilby; numbat; quoll; bandicoot; cockatoo; galah; budgie; lorikeet; cassowary
+rare: funnel web; redback; huntsman; box jellyfish; blue ringed octopus; taipan; brown snake; tiger snake; death adder; frilled neck lizard; thorny devil; goanna; blue tongue lizard; lyrebird; magpie; bin chicken; ibis; flying fox; fruit bat; tree kangaroo; pademelon
+strange: skippy; blinky bill; bunyip; drop bear; camel; rabbit; fox; cane toad; brumby; feral cat; water buffalo; deer; feral pig; wild boar; dolphin; whale; seal; penguin; fairy penguin; parrot; rosella; bowerbird; wedge tailed eagle; dugong; stingray
+# rainforest
+likely: monkey; snake; frog; parrot; toucan; jaguar; sloth; tree; insect; spider; ant; gorilla; tiger; bird; butterfly
+uncommon: animal; bug; plant; vine; liana; fern; moss; orchid; bromeliad; mushroom; fungus; flower; fruit; banana; cocoa; rubber tree; palm; bamboo; macaw; hummingbird; toad; tree frog; poison dart frog; chameleon; lizard; iguana; gecko; crocodile; caiman; anaconda; boa; python; piranha; fish
+rare: chimp; chimpanzee; bonobo; orangutan; ape; lemur; howler monkey; spider monkey; capuchin; marmoset; tamarin; leopard; panther; ocelot; puma; elephant; okapi; tapir; capybara; anteater; armadillo; pangolin; porcupine; kinkajou; coati; peccary; wild pig; deer; bat; vampire bat; hornbill; harpy eagle; bird of paradise; cassowary
+strange: tribe; tribal people; people; indigenous people; villager; explorer; scientist; researcher; ranger; logger; tarzan; mowgli; centipede; millipede; scorpion; tarantula; beetle; termite; mosquito; leech; worm; snail; slug; moth; bee; wasp; grasshopper; stick insect; praying mantis; bacteria; germ; algae; lichen; epiphyte; strangler fig; kapok; mahogany; pitcher plant; venus flytrap; rafflesia; river dolphin; electric eel; turtle; tortoise; salamander; caecilian; dragonfly; firefly; glass frog; rhino; hippo
+# cat-breed
+likely: persian; siamese; maine coon; sphynx; bengal; british shorthair; ragdoll; tabby; ginger; black cat; tortoiseshell; calico
+uncommon: ginger tom; tom cat; tomcat; moggy; moggie; alley cat; stray; house cat; domestic cat; tortie; torbie; tuxedo cat; black and white cat; white cat; grey cat; orange cat; marmalade cat; long hair; short hair; domestic shorthair; kitten; queen; fluffy cat
+rare: american shorthair; american curl; exotic shorthair; scottish fold; russian blue; abyssinian; birman; burmese; himalayan; norwegian forest cat; siberian; manx; devon rex; cornish rex; savannah; munchkin; turkish angora; turkish van; tonkinese; bombay; ocicat; egyptian mau; chartreux
+strange: hairless cat; naked cat; flat faced cat; indian billi; billi; desi cat; indie cat; garfield; tom; felix; hello kitty; lion; tiger; leopard; wildcat; lynx; big cat; black panther; cheshire cat; grumpy cat
+# house-plant
+likely: spider plant; aloe vera; cactus; snake plant; money plant; peace lily; orchid; rubber plant; fern; succulent; bonsai; tulsi
+uncommon: aloe; yucca; ivy; english ivy; devil's ivy; pothos; cheese plant; swiss cheese plant; monstera; yukka; palm; parlour palm; areca palm; umbrella plant; jade plant; money tree; lucky bamboo; bamboo; mother in law's tongue; sansevieria; zz plant; christmas cactus; poinsettia
+rare: holy basil; basil; mint; pudina; coriander; chives; parsley; rosemary; thyme; herb; curry leaf; kadi patta; aloe plant; lemongrass; chilli plant; tomato plant; strawberry plant; lemon tree; curry plant; ajwain; croton; dieffenbachia; dumb cane; philodendron; calathea; prayer plant; fiddle leaf fig
+strange: weed; cannabis; flower; rose; geranium; petunia; marigold; jasmine; lavender; daffodil; hyacinth; african violet; violet; begonia; anthurium; bromeliad; venus flytrap; air plant; tradescantia; string of pearls; aspidistra; chinese money plant; pilea; hoya; echeveria; cress; spring onion; avocado; pineapple top; fake plant; plastic plant
+# crop
+likely: wheat; rice; corn; maize; potato; barley; oat; sugarcane; cotton; soybean; tomato; carrot
+uncommon: paddy; sweetcorn; sweet corn; spud; rye; millet; sorghum; rapeseed; canola; mustard; sunflower; sugar beet; beetroot; cabbage; onion; garlic; lettuce; pea; bean; lentil; pulse; vegetable; veg; fruit; grain; cereal; hay; grass
+rare: bajra; jowar; ragi; dal; chana; chickpea; gram; toor; arhar; moong; urad; masoor; groundnut; peanut; sesame; til; jute; tea; coffee; cocoa; rubber; tobacco; turmeric; haldi; chilli; ginger; cumin; jeera; coriander
+strange: apple; banana; mango; orange; grape; strawberry; melon; watermelon; pumpkin; cucumber; brinjal; aubergine; eggplant; okra; ladyfinger; bhindi; capsicum; pepper; cauliflower; broccoli; spinach; palak; parsnip; turnip; swede; leek; celery; flax; linseed; hemp; hops; alfalfa; lucerne; clover; quinoa; coconut; almond; olive; sweet potato; yam; cassava; tapioca; mushroom; poppy
+# dinosaur
+likely: t rex; tyrannosaurus; triceratops; velociraptor; stegosaurus; diplodocus; brachiosaurus; pterodactyl; raptor
+uncommon: trex; tyrannosaurus rex; rex; t-rex; stegasaurus; brontosaurus; long neck; longneck; apatosaurus; ankylosaurus; spinosaurus; allosaurus; iguanodon; pteranodon; pterosaur; plesiosaur; ichthyosaur; mosasaurus
+rare: parasaurolophus; pachycephalosaurus; dilophosaurus; carnotaurus; gallimimus; compsognathus; compy; archaeopteryx; deinonychus; megalosaurus; baryonyx; giganotosaurus; argentinosaurus; oviraptor; protoceratops; styracosaurus; therizinosaurus; kentrosaurus; microraptor; utahraptor
+strange: dino; dinosaur; fossil; megalodon; mammoth; sabre tooth; dimetrodon; quetzalcoatlus; liopleurodon; kronosaurus; elasmosaurus; sarcosuchus; deinosuchus; indominus rex; indoraptor; blue the raptor; littlefoot; barney; rexy; godzilla; yoshi; dino from flintstones; rajasaurus; titanosaur; sauropod; theropod
+# animal-sound
+obvious: woof; meow; moo
+likely: woof woof; bow wow; miaow; mew; baa; oink; neigh; quack; roar; hiss; bark; purr; tweet; chirp; howl
+uncommon: meow meow; moo moo; arf; ruff; yap; yip; growl; grr; snarl; whine; whimper; bleat; maa; grunt; snort; squeal; whinny; nicker; hee haw; eeyore; bray; buzz; bzz; squeak; croak; ribbit; hoot; twit twoo; tu whit tu woo; caw; coo; cluck; cock a doodle doo; crow; gobble
+rare: bhow bhow; bhau bhau; kaun kaun; kaa kaa; kuhu; kuku; cheep; peep; chirrup; twitter; warble; trill; screech; shriek; squawk; honk; cackle; chatter; gibber; ooh ooh aah aah; laugh; giggle; trumpet; bellow; low; click; whistle; song; whale song
+strange: sing; cry; scream; yelp; bay; rattle; drum; thump; stridulate; echolocation; sonar; gurgle; glug; blub; pop; snore; sneeze; fart; burp; pant; yawn; sniff; slurp; munch; flap; splash; what does the fox say; ring ding ding; kokoko; chee chee; dhenchu; hinhinahat; dahad; mimicry; talking
+# farm
+likely: cow; pig; sheep; chicken; horse; tractor; barn; farmer; hay; goat; duck; field; crop; scarecrow; fence
+uncommon: animal; hen; cockerel; rooster; chick; duckling; goose; turkey; bull; calf; lamb; piglet; donkey; dog; sheepdog; cat; mouse; rat; pony; buffalo; egg; milk; wool; meat; manure; muck; poo; dung; cow pat; mud; straw; bale; haystack; grass; wheat; corn; maize; rice; barley; potato; vegetable; fruit; tree; orchard; stable; pigsty; sty; coop; chicken coop; shed; farmhouse; silo; gate; pond; well; plough; plow; combine harvester; combine; harvester; trailer; wheelbarrow; bucket; pitchfork; fork; spade; shovel; rake; hoe
+rare: trough; feed; seed; fertiliser; fertilizer; pesticide; milking machine; milking parlour; dairy; windmill; tube well; pump; irrigation; canal; sprinkler; hose; watering can; bullock; ox; bullock cart; cart; wagon; truck; lorry; pickup; quad bike; land rover; john deere; massey ferguson; mahindra; jcb; digger; baler; seed drill; sprayer; scythe; sickle; axe; rope; net; ladder; sack; crate; welly; wellies; wellington boot; boot; overall; dungaree; straw hat; flat cap
+strange: farmer's wife; old macdonald; worker; labourer; shepherd; vet; family; child; bird; crow; sparrow; pigeon; owl; fox; rabbit; hare; hedgehog; fly; bee; beehive; hive; honey; worm; snake; frog; fish; flower; weed; soil; dirt; earth; water; sun; rain; smell; stink; house; kitchen; aga; shotgun; electric fence; stile; hedge; footpath; lane; meadow; paddock; pasture; kennel; greenhouse; polytunnel; compost; weathervane; market stall; llama; alpaca
+# pet
+likely: doggy; doggo; pup; pooch; kitty; pussy cat; bunny rabbit; fishy; hammy; birdie; tropical fish; budgie bird; mice; piggy
+uncommon: labrador; alsatian; german shepherd; poodle; pug; beagle; husky; golden retriever; persian cat; siamese cat; dwarf rabbit; lop rabbit; lop; syrian hamster; dwarf hamster; russian hamster; fancy rat; cavy; python; gold fish; water turtle; pet turtle; love birds; parrotlet; conure
+rare: kutta; billi; tota; machli; khargosh; kachua; mitthu; cow; buffalo; calf; lamb; turkey; swan; emu; hermit; sea monkey; triops; woodlouse; worm; ant farm; bee; insect; reptile; amphibian; rodent
+strange: pet rock; tamagotchi; dragon; unicorn; dinosaur; monkey marmoset; marmoset; genet; coati; opossum; possum; armadillo; porcupine; lynx; caracal; wolf; bear; elephant; camel; reindeer; deer; seal; penguin; shark; piranha; eel; stingray; puffer fish; seahorse; starfish
+# can-fly
+likely: aircraft; airliner; flight; jumbo; chopper; heli; copter; birdie; insect; bug; superhero; quadcopter; dji drone; kite flying; patang; balloons; helium balloon
+uncommon: blue tit; blackbird; wren; magpie bird; cardinal; blue jay; finch; bulbul; myna; mynah; koel; parakeet; mallard; barn owl; bald eagle; golden eagle; horsefly; bluebottle; fruit fly; mozzie; honey bee; queen bee; daddy long legs; crane fly; painted lady; red admiral; monarch butterfly; atlas moth
+rare: war plane; fighter plane; bomber; cargo plane; private jet; jet plane; air force one; indigo; emirates; ryanair; air india; vimana; pushpak vimana; hanuman; garuda; jatayu; harry potter; neville; dumbledore; voldemort; neo; goku; wonder woman; martian manhunter; green lantern; silver surfer; human torch; magneto; homelander; starfire; raven teen titans; hawkman; angel x men; falcon marvel; war machine; rocketeer; green goblin; vulture marvel
+strange: nimbus 2000; flying car; ford anglia; chitty chitty bang bang; delorean; tardis; millennium falcon; x wing; starship; enterprise; thunderbird; apache; chinook; mig; sukhoi; rafale; f16; f35; stealth bomber; u2; v2 rocket; sputnik; apollo; soyuz; falcon 9; kite string; hoverboard; jet ski; ball; stone; paper; money; insults; rumours; thought; imagination; seed; steam; virus; air; wind; flying ant
+# can-fly
+uncommon: avian; fowl; poultry bird; sea bird; bird of prey; winged insect; greenfly; blackfly; mayfly fly; hoverfly; tsetse fly; sandfly; horse fly; dung beetle; stag beetle; june bug; cockchafer; stink bug; queen ant; winged termite; leafhopper
+rare: peacock butterfly; cabbage white; swallowtail; hawk moth; clothes moth; luna moth; hen; rooster; guinea fowl; peahen; koyal; kabutar; tota; chidiya; kauwa; cheel; eagle owl; hoopoe; bee eater; sunbird; weaver bird; drongo; barbet; ibis; egret; spoonbill; curlew; lapwing; skylark; swan goose
+strange: airplane toy; toy plane; model plane; rc plane; remote control car; air balloon; sky diver; skydiver; bird man; flying saucepan; flying pig; flying dutchman; santa sleigh; pixie; sprite; ghost; demon; gargoyle; valkyrie; hermes; icarus; daedalus; mercury; sun wukong; aladdin; nanny mcphee; flying nun; astro boy; dexter's rocket; pidgey; charizard; zubat; butterfree; pikachu balloon
+# farm
+uncommon: piggery; henhouse; hen house; cowshed; cattle shed; goat shed; milk churn; egg box; feed bin; water tank; borewell; diesel; tyre; tire; machine; machinery; tool; equipment; vehicle; building
+rare: cattle grid; five bar gate; sheep dip; sheep shears; shears; horse shoe; saddle; bridle; harness; halter; yoke; cow bell; salt lick; milking stool; churn; incubator; nest box; perch; duck pond; slurry; slurry pit; muck spreader; rotavator; cultivator; thresher; chaff cutter
+# rainforest
+uncommon: creature; wildlife; reptile; amphibian; mammal; insect life; creepy crawly; big cat; wild cat; monkey family; primate; songbird; bird of prey; vine snake; tree snake; green snake; red eyed tree frog; flying frog; flying squirrel; flying lizard
+rare: aye aye; tarsier; slow loris; gibbon; siamang; proboscis monkey; mandrill; baboon; forest elephant; sun bear; sloth bear; spectacled bear; civet; binturong; colugo; sugar glider; tree kangaroo frog; agouti; paca; ant eater
+strange: piranha fish; arapaima; catfish; stingray; neon tetra; morpho butterfly; atlas moth; leaf cutter ant; army ant; bullet ant; rhinoceros beetle; bird eating spider; goliath spider; giant snail; earthworm; flatworm; coconut; papaya; mango; pineapple; coffee; vanilla; ginger; rattan; durian tree; fig
+# animal-sound
+rare: chee; squee; awoo; aroooo; hoo hoo; twit twit; chirp chirp; tweet tweet; quack quack; oink oink; baa baa; ssss; grrr; miaow miaow; hoo; neigh neigh; snuffle; snuffling; yowl; caterwaul; mewl; clucking; gobble gobble

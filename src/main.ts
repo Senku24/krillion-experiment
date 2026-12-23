@@ -1,6 +1,5 @@
 import { Sound } from './audio';
 import { ui } from './content/story';
-import type { Bank } from './game/daily';
 import { createStore } from './game/store';
 import { App, avatarOf, resolveMotion } from './ui/app';
 import { $ } from './ui/dom';
@@ -9,8 +8,6 @@ import { Stage } from './world/stage';
 import { FlatWorld, type World } from './world/world';
 
 const store = createStore(), sound = new Sound(), canvas = $<HTMLCanvasElement>('#sea');
-const bank = import('./content/bank.json').then((m) => m.default as unknown as Bank);
-bank.catch(() => {}); // reported when somebody presses Dive
 
 function notice(text: string): void {
   $('#notice').textContent = text;
@@ -35,7 +32,7 @@ function makeWorld(): World {
 }
 
 const world = makeWorld();
-const app = new App(world, sound, bank, store);
+const app = new App(world, sound, store);
 if (store.volatile) notice(ui.errors.storageBlocked);
 
 const fit = () => { world.resize(canvas.clientWidth, canvas.clientHeight, devicePixelRatio || 1); app.layout(); };

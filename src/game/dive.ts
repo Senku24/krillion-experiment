@@ -14,10 +14,14 @@ export const PAUSE_MS = 1500;
 export const MAX_PAUSES = 6;
 
 export type Phase = 'idle' | 'preview' | 'answering' | 'falling' | 'landed' | 'done';
-export type Mode = 'daily' | 'archive';
+/** `free` is a random dive or one a friend sent; `daily` is the same for everyone; `archive` is an old daily. */
+export type Mode = 'free' | 'daily' | 'archive';
 
 export interface DiveState {
+  /** The day it belongs to, or for a free dive the day it began. */
   day: number;
+  /** Which prompts: see deal.ts. */
+  code: string;
   mode: Mode;
   calm: boolean;
   /** 0-based. */
@@ -31,8 +35,8 @@ export interface DiveState {
 
 export const answerWindow = (calm: boolean): number => (calm ? CALM_ANSWER_MS : ANSWER_MS);
 
-export function newDive(day: number, mode: Mode, calm: boolean): DiveState {
-  return { day, mode, calm, round: 0, phase: 'idle', previewEndsAt: 0, answerEndsAt: 0, marks: [], used: [] };
+export function newDive(day: number, mode: Mode, code: string, calm: boolean): DiveState {
+  return { day, mode, code, calm, round: 0, phase: 'idle', previewEndsAt: 0, answerEndsAt: 0, marks: [], used: [] };
 }
 
 function preview(state: DiveState, round: number, now: number): DiveState {

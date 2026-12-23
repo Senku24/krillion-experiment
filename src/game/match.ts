@@ -116,20 +116,51 @@ function withoutCategory(text: string, typed: string): string[] {
   return out;
 }
 
+const known = new WeakMap<Prompt, Map<string, Answer>>();
+
+/** Every accepted key of a prompt, best known first. Made once: the wide lists run to thousands. */
+function keysOf(prompt: Prompt): Map<string, Answer> {
+  let keys = known.get(prompt);
+  if (keys) return keys;
+  keys = new Map();
+  for (const answer of prompt.answers) for (const name of [answer.text, ...answer.aliases]) keys.set(normalise(name), answer);
+  for (const answer of prompt.wide) {
+    for (const name of [answer.text, ...answer.aliases]) {
+      const key = normalise(name);
+      // Synonyms in the wide lists come from data, so the player gets back the name they used.
+      if (!keys.has(key)) keys.set(key, { text: name, tier: answer.tier, aliases: [] });
+    }
+  }
+  known.set(prompt, keys);
+  return keys;
+}
+
+/** The longest ending that is an answer: "big red wooden spoon" is a wooden spoon. Names do not work this way (New Mexico). */
+function headOf(typed: string, keys: Map<string, Answer>): Answer | undefined {
+  const words = typed.trim().split(/[\s-]+/);
+  const tries = words.slice(1).map((_, i) => words.slice(i + 1));
+  // "a bag of rice", "spoon made of wood"
+  const cut = words.findIndex((w, i) => i > 0 && /^(?:of|with|for|in|on|from|made)$/i.test(w));
+  if (cut > 0) tries.push(...words.slice(0, cut).map((_, i) => words.slice(i, cut)));
+  for (const part of tries) {
+    const key = normalise(part.join(' '));
+    if (key.length < 3) continue;
+    const answer = [key, ...singulars(key)].map((k) => keys.get(k)).find((a) => a !== undefined);
+    if (answer && answer.text === answer.text.toLowerCase()) return answer;
+  }
+  return undefined;
+}
+
 /** `used` holds the canonical answers already landed in this dive. */
 export function grade(prompt: Prompt, typed: string, used: readonly string[]): Grade {
   const input = normalise(typed);
   if (!input) return { kind: 'unknown' };
-
-  const keys = new Map<string, Answer>();
-  for (const answer of prompt.answers) {
-    for (const name of [answer.text, ...answer.aliases]) keys.set(normalise(name), answer);
-  }
+  const keys = keysOf(prompt);
 
   const forms = [input, ...singulars(input)];
   let answer = forms.map((f) => keys.get(f)).find((a) => a !== undefined);
   // The reverse direction: the bank holds a plural and the singular was typed.
-  answer ??= [...keys].find(([key]) => singulars(key).includes(input))?.[1];
+  if (input.length > 2) answer ??= ['s', 'es'].map((end) => keys.get(input + end)).find((a) => a !== undefined);
 
   let corrected = false;
   // Exact only, and ahead of typos: "mount elbrus" is Elbrus, not a misspelling of Mount Elbert.
@@ -137,21 +168,17 @@ export function grade(prompt: Prompt, typed: string, used: readonly string[]): G
 
   if (!answer) {
     let best = Infinity;
-    const closest = new Set<Answer>();
+    // Keys run from best known to least, so of two equally close ones the first is the likelier.
     for (const [key, candidate] of keys) {
       const d = Math.min(...forms.map((f) => typoDistance(f, key)));
-      if (d < best) {
-        best = d;
-        closest.clear();
-      }
-      if (d === best && d !== Infinity) closest.add(candidate);
+      if (d < best) [best, answer] = [d, candidate];
     }
-    if (closest.size !== 1) return { kind: 'unknown' };
-    [answer] = closest;
-    corrected = true;
+    answer ??= headOf(typed, keys);
+    corrected = answer !== undefined;
   }
+  if (!answer) return { kind: 'unknown' };
 
-  const landed = normalise(answer!.text);
-  if (used.some((u) => normalise(u) === landed)) return { kind: 'repeat', answer: answer! };
-  return { kind: 'hit', answer: answer!, corrected };
+  const landed = normalise(answer.text);
+  if (used.some((u) => normalise(u) === landed)) return { kind: 'repeat', answer };
+  return { kind: 'hit', answer, corrected };
 }

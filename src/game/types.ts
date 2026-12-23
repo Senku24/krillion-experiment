@@ -35,7 +35,10 @@ export interface Answer {
 export interface Prompt {
   id: string;
   text: string;
+  /** Written by hand. Shown as examples and on the answer sheet. */
   answers: readonly Answer[];
+  /** Accepted, never shown. */
+  wide: readonly Answer[];
 }
 
 /** One finished round. */

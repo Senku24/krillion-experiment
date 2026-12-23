@@ -11,7 +11,30 @@ export const LOGO_PATHS: Record<LogoId, string> = {
   mistral: 'M3.428 3.4h3.429v3.428h3.429v3.429h-.002 3.431V6.828h3.427V3.4h3.43v13.714H24v3.429H13.714v-3.428h-3.428v-3.429h-3.43v3.428h3.43v3.429H0v-3.429h3.428V3.4zm10.286 13.715h3.428v-3.429h-3.427v3.429z',
 };
 
-/** Who can be the falling light, with the name shown in settings. */
-export const AVATARS: readonly (readonly [LogoId, string])[] = [
-  ['claude', 'Claude'], ['openai', 'OpenAI'], ['gemini', 'Gemini'], ['grok', 'Grok'], ['deepseek', 'DeepSeek'], ['meta', 'Meta AI'], ['mistral', 'Mistral'],
-];
+type Rgb = readonly [number, number, number];
+
+export interface Light {
+  name: string;
+  logo: LogoId;
+  /** What it throws on the water and everything near it. Linear, and the weak blues are pushed past 1 to carry as far. */
+  glow: Rgb;
+  /** The logo's own colours, first to last along `pattern`. */
+  skin: readonly [Rgb, Rgb, Rgb];
+  /** 0: from the heart outwards. 1: corner to corner. 2: five bands, top to bottom. 3: a dark face with a lit edge. */
+  pattern: 0 | 1 | 2 | 3;
+  /** Buttons, focus rings and the clock. Always light enough for near-black text. */
+  accent: string;
+}
+
+/** Who can be the falling light. Each has its own colours, in the world and in the interface. */
+export const LIGHTS = {
+  claude: { name: 'Claude', logo: 'claude', glow: [1, 0.42, 0.2], skin: [[1, 0.55, 0.32], [1, 0.42, 0.2], [0.95, 0.34, 0.15]], pattern: 0, accent: '#ff9d63' },
+  chatgpt: { name: 'ChatGPT', logo: 'openai', glow: [0.1, 0.92, 0.56], skin: [[0.3, 1, 0.7], [0.08, 0.85, 0.5], [0.03, 0.62, 0.4]], pattern: 0, accent: '#4fdcae' },
+  openai: { name: 'OpenAI', logo: 'openai', glow: [0.86, 0.84, 0.8], skin: [[1, 0.98, 0.94], [0.86, 0.85, 0.82], [0.7, 0.72, 0.74]], pattern: 0, accent: '#f3efe6' },
+  gemini: { name: 'Gemini', logo: 'gemini', glow: [0.5, 0.42, 1.15], skin: [[0.12, 0.42, 1.25], [0.55, 0.32, 1.15], [1.05, 0.3, 0.55]], pattern: 1, accent: '#b7a4ff' },
+  grok: { name: 'Grok', logo: 'grok', glow: [0.26, 0.34, 0.44], skin: [[0.012, 0.015, 0.02], [0.4, 0.5, 0.62], [0.7, 0.85, 1.05]], pattern: 3, accent: '#a9bccb' },
+  deepseek: { name: 'DeepSeek', logo: 'deepseek', glow: [0.16, 0.24, 1.5], skin: [[0.3, 0.42, 1.6], [0.14, 0.22, 1.5], [0.08, 0.12, 1.1]], pattern: 0, accent: '#8a9dff' },
+  meta: { name: 'Meta AI', logo: 'meta', glow: [0.02, 0.56, 1.25], skin: [[0.1, 0.9, 1.3], [0.02, 0.5, 1.3], [0.02, 0.3, 1.2]], pattern: 1, accent: '#54bfff' },
+  mistral: { name: 'Mistral', logo: 'mistral', glow: [1, 0.5, 0.05], skin: [[1, 0.72, 0.02], [1, 0.27, 0.02], [0.85, 0.03, 0.01]], pattern: 2, accent: '#ffc533' },
+} as const satisfies Record<string, Light>;
+export type LightId = keyof typeof LIGHTS;

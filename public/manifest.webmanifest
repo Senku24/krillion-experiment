@@ -1,7 +1,7 @@
 {
   "name": "Longtail",
   "short_name": "Longtail",
-  "description": "A daily word game. The less predictable your answer, the deeper you sink.",
+  "description": "A word game. The less predictable your answer, the deeper you sink.",
   "id": "/",
   "start_url": "/",
   "display": "standalone",

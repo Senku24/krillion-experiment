@@ -5,4 +5,4 @@ dist
 .env*
 !.env.example
 .vercel
-src/content/bank.json
+src/content/bank/

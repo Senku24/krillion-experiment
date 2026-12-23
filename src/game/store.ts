@@ -1,6 +1,6 @@
 /** Persistence. Everything read back is checked: stored data may be old, hand-edited or truncated. */
-import { answerWindow, MAX_PAUSES, PAUSE_MS, score, type DiveState, type Mode } from './dive';
-import { ROUNDS, TIERS, tier, type Mark, type TierId } from './types';
+import { answerWindow, depthKm, MAX_PAUSES, PAUSE_MS, score, type DiveState, type Mode } from './dive';
+import { KM_PER_POINT, ROUNDS, TIERS, tier, type Mark, type TierId } from './types';
 
 const PREFIX = 'longtail:';
 const VERSION = 1;
@@ -18,6 +18,8 @@ export interface Settings {
 }
 export interface DayResult { score: number; tiers: TierId[] }
 export interface Streak { current: number; best: number }
+/** `dives` counts every finished one; `best` is the deepest, in km. */
+export interface Totals { dives: number; best: number }
 interface StreakRecord extends Streak { last: number | null; forgiven: number | null }
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -49,8 +51,8 @@ const isMark = (m: unknown): m is Mark =>
 
 function isRun(x: unknown): x is DiveState {
   if (!isObj(x)) return false;
-  const { day, mode, calm, round, phase, previewEndsAt, answerEndsAt, marks, used } = x;
-  if (!isInt(day) || (mode !== 'daily' && mode !== 'archive') || typeof calm !== 'boolean') return false;
+  const { day, mode, code, calm, round, phase, previewEndsAt, answerEndsAt, marks, used } = x;
+  if (!isInt(day) || (mode !== 'free' && mode !== 'daily' && mode !== 'archive') || typeof code !== 'string' || typeof calm !== 'boolean') return false;
   if (!isCount(round) || round >= ROUNDS || !Number.isFinite(previewEndsAt) || !Number.isFinite(answerEndsAt)) return false;
   if (!Array.isArray(marks) || !marks.every(isMark) || !Array.isArray(used) || !used.every((u) => typeof u === 'string')) return false;
   if (phase === 'idle') return round === 0 && marks.length === 0;
@@ -127,7 +129,7 @@ export function createStore(storage: StorageLike | null = localStorageOrNull()) 
       return next;
     },
 
-    /** Daily and archive runs are kept apart so that opening the archive cannot discard today's dive. */
+    /** One run is kept per mode, so starting one kind of dive cannot discard another. */
     loadRun(mode: Mode): DiveState | null {
       const run = read(`run:${mode}`);
       return isRun(run) && run.mode === mode ? run : null;
@@ -137,14 +139,24 @@ export function createStore(storage: StorageLike | null = localStorageOrNull()) 
     },
 
     history,
-    /** Call with a finished dive. True if it is the first for its day; that result stands. Only daily dives move the streak. */
+    totals(): Totals {
+      const x = read('totals');
+      if (isObj(x) && isCount(x.dives) && isCount(x.best)) return { dives: x.dives, best: x.best };
+      const days = Object.values(history());
+      return { dives: days.length, best: Math.max(0, ...days.map((d) => d.score * KM_PER_POINT)) };
+    },
+    /** Call once with a finished dive. True unless that day's dive already had a result, which stands. Old dailies do not move the streak. */
     record(state: DiveState): boolean {
       if (state.phase !== 'done') return false;
-      const all = history();
-      if (all[state.day]) return false;
-      all[state.day] = { score: score(state), tiers: state.marks.map((m) => m.tier) };
-      write('history', all);
-      if (state.mode !== 'daily') return true;
+      const { dives, best } = this.totals();
+      if (state.mode !== 'free') {
+        const all = history();
+        if (all[state.day]) return false;
+        all[state.day] = { score: score(state), tiers: state.marks.map((m) => m.tier) };
+        write('history', all);
+      }
+      write('totals', { dives: dives + 1, best: Math.max(best, depthKm(state)) });
+      if (state.mode === 'archive') return true;
       const s = readStreak(read('streak'));
       if (s.last !== null && state.day <= s.last) return true;
       const kept = s.last !== null && survives(s, state.day);
@@ -152,6 +164,14 @@ export function createStore(storage: StorageLike | null = localStorageOrNull()) 
       const forgiven = kept && state.day - s.last! === 2 ? state.day - 1 : s.forgiven;
       write('streak', { current, best: Math.max(s.best, current), last: state.day, forgiven });
       return true;
+    },
+    /** Prompts already asked in free dives, oldest first. */
+    dealt(): string[] {
+      const x = read('dealt');
+      return Array.isArray(x) ? x.filter((id): id is string => typeof id === 'string') : [];
+    },
+    saveDealt(ids: readonly string[]): void {
+      write('dealt', ids);
     },
     /** As of `today`: a streak that can no longer be continued reads as 0. */
     streak(today: number): Streak {
@@ -163,7 +183,7 @@ export function createStore(storage: StorageLike | null = localStorageOrNull()) 
     volatile: storage === null,
     erase(): void {
       memory.clear();
-      for (const name of ['settings', 'run:daily', 'run:archive', 'history', 'streak', 'seen']) storage?.removeItem(PREFIX + name);
+      for (const name of ['settings', 'run:free', 'run:daily', 'run:archive', 'history', 'totals', 'streak', 'dealt', 'seen']) storage?.removeItem(PREFIX + name);
     },
 
     seen: (flag: string): boolean => seenFlags().includes(flag),
