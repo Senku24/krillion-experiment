@@ -133,6 +133,6 @@ Accounts, server, leaderboards, real crowd rarity, multiplayer, endless mode, be
 - [x] M1 First frame: kit, post chain, spark, Blossom
 - [x] M2 Playable dive: rules, matcher, UI, reveal
 - [x] M3 Four zones, five creatures, eyes, word particles
-- [ ] M4 Prompt bank, facts, logs
+- [x] M4 Prompt bank, facts, logs
 - [ ] M5 Music and effects
 - [ ] M6 Accessibility, performance, SEO, tests, review, merge to `main`

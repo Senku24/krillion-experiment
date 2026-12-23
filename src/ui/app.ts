@@ -460,7 +460,7 @@ export class App implements SheetHost {
     }
     const spots = world.lineLabels();
     this.labels.forEach((el, i) => {
-      const spot = spots[i];
+      const at = spots[i], spot = at && this.screen === 'fall' && at.y * innerHeight > 64 ? at : null; // clear of the bar
       el.style.opacity = spot ? '1' : '0';
       if (spot) { el.style.transform = `translateY(${(spot.y * 100).toFixed(2)}lvh)`; el.classList.toggle('lit', spot.lit); }
     });
