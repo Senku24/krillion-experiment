@@ -87,7 +87,7 @@ uniform vec3 uShadow, uLight;
 uniform float uShade;
 
 // Hable-style filmic curve would crush the deep blues, so this is a plain exponential shoulder over a soft toe.
-vec3 film3(vec3 x) { x = max(x, 0.); vec3 t = x * x / (x + .035); return 1. - exp(-t * 1.12); }
+vec3 film3(vec3 x) { x = max(x, 0.); vec3 t = x * x / (x + .075); return 1. - exp(-t * 1.3); }
 
 void main() {
   vec2 uv = vUV;

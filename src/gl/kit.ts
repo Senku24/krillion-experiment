@@ -19,6 +19,8 @@ export interface Params {
   b?: readonly number[];
   c?: readonly number[];
   d?: readonly number[];
+  /** Bound to `uMap`: a distance field, a point cloud, whatever the drawable reads. */
+  map?: WebGLTexture;
 }
 
 export interface Drawable {
@@ -31,12 +33,14 @@ const PARAMS = /* glsl */ `
 uniform mat4 uBody;
 uniform vec4 uA, uB, uC, uD;
 uniform float uGo, uFade;
+uniform sampler2D uMap;
 `;
 
 const ZERO = [0, 0, 0, 0] as const;
 
 function bindParams(program: Program, p: Params): void {
   program.use({ uBody: p.body, uGo: p.go ?? 0, uFade: p.fade ?? 1, uA: p.a ?? ZERO, uB: p.b ?? ZERO, uC: p.c ?? ZERO, uD: p.d ?? ZERO });
+  if (p.map) program.use({ uMap: p.map });
 }
 
 export interface SurfaceSpec {
@@ -274,6 +278,11 @@ export interface MotesSpec {
   place: string;
   /** Local space unless true, in which case `place` returns world space. */
   world?: boolean;
+  /**
+   * Replaces the round glow: `vec4 look(vec2 q, vec4 tint, float id)`, q in -1..1, premultiplied result.
+   * The tint then arrives exactly as `place` set it, plus `vKeep` for what the murk left.
+   */
+  look?: string;
 }
 
 export function motes(device: Device, spec: MotesSpec): Drawable {
@@ -282,6 +291,8 @@ export function motes(device: Device, spec: MotesSpec): Drawable {
 ${PARAMS}
 out vec2 vQ;
 out vec4 vTint;
+out vec3 vKeep;
+flat out float vId;
 ${spec.place}
 void main() {
   float id = float(gl_InstanceID);
@@ -296,21 +307,114 @@ void main() {
   float dim = min(px * px / 1.2, 1.);
   px = clamp(px, 1.1, uRes.y * .35);
   float d = length(w.xyz - uCam.xyz);
-  vTint = vec4(tint.rgb * keeps(d) * dim * uFade * smoothstep(.15, .8, c.w), tint.a);
+  vKeep = keeps(d) * dim * uFade * smoothstep(.15, .8, c.w);
+  vTint = ${spec.look ? 'tint' : 'vec4(tint.rgb * vKeep, tint.a)'};
   vQ = q;
+  vId = id;
   c.xy += q * px * 2. * uRes.zw * c.w;
   gl_Position = dot(vTint.rgb, vec3(1.)) < .0008 ? vec4(2., 2., 2., 1.) : c;
 }
 `, /* glsl */ `
+${PARAMS}
 in vec2 vQ;
 in vec4 vTint;
+in vec3 vKeep;
+flat in float vId;
 out vec4 frag;
+${spec.look ? `${spec.look}
+void main() { frag = look(vQ, vTint, vId); }` : `
 void main() {
   float r = length(vQ);
   if (r > 1.) discard;
   float soft = exp(-r * r * 4.5) - .011;
   float disc = smoothstep(1., .72, r);
   frag = vec4(vTint.rgb * mix(disc, soft, vTint.a), 0.);
+}`}
+`);
+  return {
+    program,
+    draw(p) {
+      if ((p.fade ?? 1) <= 0.003) return;
+      bindParams(program, p);
+      device.setBlend(spec.look ? 'alpha' : 'add');
+      device.setDepth(true, false);
+      device.setCull('none');
+      device.drawBare(gl.TRIANGLE_STRIP, 4, spec.count);
+    },
+    dispose: () => program.dispose(),
+  };
+}
+
+export interface GlyphSpec {
+  name: string;
+  /** Half thickness of the extrusion; the logo itself spans -1..1. */
+  depth: number;
+  /** Edge rounding. */
+  round: number;
+  /**
+   * Must define `void skin(inout vec3 light, inout float alpha, vec3 p, vec3 n, vec3 v, float inside)`.
+   * p, n, v are in the logo's own space; inside is 0 at the outline and grows inwards.
+   */
+  skin: string;
+  /** Must define `vec3 halo(float d, vec2 q)`: light around the logo; d is the closest pass, q the billboard position. */
+  halo: string;
+}
+
+/** A logo as a real solid: its distance field (`map`) is extruded and ray-marched inside one billboard. */
+export function glyph(device: Device, spec: GlyphSpec): Drawable {
+  const program = new Program(device.gl, spec.name, /* glsl */ `
+${PARAMS}
+out vec3 vWorld;
+out vec2 vQ;
+flat out mat4 vInverse;
+void main() {
+  vQ = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * 3.;
+  float s = length(uBody[0].xyz);
+  vec3 right = vec3(uView[0].x, uView[1].x, uView[2].x), up = vec3(uView[0].y, uView[1].y, uView[2].y);
+  vWorld = uBody[3].xyz + (right * vQ.x + up * vQ.y) * s;
+  vInverse = inverse(uBody);
+  gl_Position = uViewProj * vec4(vWorld, 1.);
+}
+`, /* glsl */ `
+${PARAMS}
+in vec3 vWorld;
+in vec2 vQ;
+flat in mat4 vInverse;
+out vec4 frag;
+float logo(vec2 p) {
+  vec2 c = clamp(p, -1.24, 1.24);
+  return textureLod(uMap, c / 2.5 + .5, 0.).r + length(p - c);
+}
+float solid(vec3 p) {
+  vec2 w = vec2(logo(p.xy) + ${spec.round.toFixed(3)}, abs(p.z) - ${(spec.depth - spec.round).toFixed(3)});
+  return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - ${spec.round.toFixed(3)};
+}
+${spec.skin}
+${spec.halo}
+void main() {
+  vec3 o = (vInverse * vec4(uCam.xyz, 1.)).xyz;
+  vec3 r = normalize((vInverse * vec4(vWorld, 1.)).xyz - o);
+  float mid = -dot(o, r);
+  float t = mid - 1.6, near = 9.;
+  bool hit = false;
+  for (int i = 0; i < 40; i++) {
+    float d = solid(o + r * t);
+    near = min(near, d);
+    if (d < .004) { hit = true; break; }
+    t += d * .92;
+    if (t > mid + 1.6) break;
+  }
+  vec3 light = halo(max(near, 0.), vQ) * smoothstep(3., 1.8, length(vQ));
+  float alpha = 0.;
+  if (hit) {
+    vec3 p = o + r * t;
+    vec2 e = vec2(.012, 0.);
+    vec3 n = normalize(vec3(solid(p + e.xyy) - solid(p - e.xyy), solid(p + e.yxy) - solid(p - e.yxy), solid(p + e.yyx) - solid(p - e.yyx)));
+    alpha = 1.;
+    skin(light, alpha, p, n, -r, -logo(p.xy));
+  }
+  float d = length(vWorld - uCam.xyz);
+  frag = vec4(light * keeps(d) * uFade, alpha * uFade);
 }
 `);
   return {
@@ -318,10 +422,81 @@ void main() {
     draw(p) {
       if ((p.fade ?? 1) <= 0.003) return;
       bindParams(program, p);
-      device.setBlend('add');
+      device.setBlend('alpha');
       device.setDepth(true, false);
       device.setCull('none');
-      device.drawBare(gl.TRIANGLE_STRIP, 4, spec.count);
+      device.drawBare(device.gl.TRIANGLE_STRIP, 4);
+    },
+    dispose: () => program.dispose(),
+  };
+}
+
+export interface BlocksSpec {
+  name: string;
+  count: number;
+  /** Must define `void block(float id, out vec3 centre, out vec3 half_, out float turn)`: an upright box. */
+  block: string;
+  /** Must define `void skin(inout vec3 lit, vec2 face, vec3 p, vec3 n, float id, vec3 size)`. face is in world units. */
+  skin: string;
+}
+
+/** Upright boxes: stacks, slabs, shelves. */
+export function blocks(device: Device, spec: BlocksSpec): Drawable {
+  const program = new Program(device.gl, spec.name, /* glsl */ `
+${PARAMS}
+out vec3 vPos;
+out vec3 vNormal;
+out vec2 vFace;
+flat out float vId;
+flat out vec3 vSize;
+${spec.block}
+void main() {
+  float id = float(gl_InstanceID);
+  int f = gl_VertexID / 6, k = gl_VertexID % 6;
+  vec2 q = vec2((k == 1 || k == 2 || k == 4) ? 1. : -1., (k == 2 || k == 4 || k == 5) ? 1. : -1.);
+  float side = (f & 1) == 0 ? 1. : -1.;
+  int axis = f >> 1;
+  vec3 n = axis == 0 ? vec3(side, 0., 0.) : axis == 1 ? vec3(0., side, 0.) : vec3(0., 0., side);
+  vec3 p = axis == 0 ? vec3(side, q.y, q.x) : axis == 1 ? vec3(q.x, side, q.y) : vec3(q.x, q.y, side);
+  vec3 c, h; float a;
+  block(id, c, h, a);
+  vFace = axis == 0 ? p.zy * h.zy : axis == 1 ? p.xz * h.xz : p.xy * h.xy;
+  p *= h;
+  p.xz = rot(a) * p.xz; n.xz = rot(a) * n.xz;
+  vec4 w = uBody * vec4(c + p, 1.);
+  vPos = w.xyz; vNormal = mat3(uBody) * n; vId = id; vSize = h;
+  gl_Position = uViewProj * w;
+}
+`, /* glsl */ `
+${PARAMS}
+in vec3 vPos;
+in vec3 vNormal;
+in vec2 vFace;
+flat in float vId;
+flat in vec3 vSize;
+out vec4 frag;
+${spec.skin}
+void main() {
+  vec3 n = normalize(vNormal);
+  vec3 toHero = uHero.xyz - vPos;
+  float d2 = dot(toHero, toHero);
+  vec3 base = vec3(.05);
+  vec3 lit = base * uKeyTint.rgb * uKey.w * sat((dot(n, uKey.xyz) + uKeyTint.w) / (1. + uKeyTint.w));
+  lit += base * uHeroTint.rgb * uHero.w / (1. + d2 * .03) * sat(dot(n, toHero / sqrt(d2)) * .8 + .2) * 6.;
+  skin(lit, vFace, vPos, n, vId, vSize);
+  frag = veil(lit * uFade, uFade, vPos);
+}
+`);
+  return {
+    program,
+    draw(p) {
+      const fade = p.fade ?? 1;
+      if (fade <= 0.003) return;
+      bindParams(program, p);
+      device.setBlend(fade > 0.995 ? 'none' : 'alpha');
+      device.setDepth(true, true);
+      device.setCull('none');
+      device.drawBare(device.gl.TRIANGLES, 36, spec.count);
     },
     dispose: () => program.dispose(),
   };

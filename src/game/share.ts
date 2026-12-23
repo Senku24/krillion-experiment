@@ -1,0 +1,12 @@
+import { KM_PER_POINT, MAX_DEPTH, type Mark, type TierId } from './types';
+
+/** A filling circle from shallow to deep; miss, overfit and longtail break the pattern. No emoji. */
+export const GLYPHS: Record<TierId, string> = {
+  miss: '×', obvious: '○', overfit: '◎', likely: '◔', uncommon: '◑', rare: '◕', strange: '●', longtail: '✦',
+};
+
+export function shareText(day: number, marks: readonly Mark[], url: string): string {
+  const points = marks.reduce((sum, m) => sum + m.points, 0);
+  const km = (points * KM_PER_POINT).toLocaleString('en-US');
+  return `LONGTAIL #${day}\n${points} / ${MAX_DEPTH / KM_PER_POINT} · ${km} km down\n${marks.map((m) => GLYPHS[m.tier]).join(' ')}\n${url}`;
+}

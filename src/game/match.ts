@@ -1,0 +1,121 @@
+// Imported by scripts/build-content.mjs under Node's type stripping: keep imports type-only.
+import type { Answer, Prompt } from './types';
+
+export type Grade =
+  | { kind: 'hit'; answer: Answer; corrected: boolean }
+  | { kind: 'repeat'; answer: Answer }
+  | { kind: 'unknown' };
+
+/** Letters NFKD leaves whole. */
+const FOLD: Record<string, string> = { ß: 'ss', ø: 'o', ł: 'l', đ: 'd', æ: 'ae', œ: 'oe', þ: 'th' };
+
+/** Comparison key: no case, accents, punctuation, spacing or leading article. */
+export function normalise(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[ßøłđæœþ]/g, (c) => FOLD[c]!)
+    .replace(/['’‘`.]/g, '')
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .replace(/^(?:the|an|a)\s+(?=[\p{L}\p{N}])/u, '')
+    .replace(/&/g, 'and')
+    .replace(/\+/g, 'plus') // C, C++ and C# must stay distinct
+    .replace(/#/g, 'sharp')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+const IRREGULAR: readonly (readonly [string, string])[] = [
+  ['mice', 'mouse'], ['lice', 'louse'], ['geese', 'goose'], ['teeth', 'tooth'], ['feet', 'foot'],
+  ['children', 'child'], ['people', 'person'], ['men', 'man'],
+  ['octopi', 'octopus'], ['octopodes', 'octopus'], ['cacti', 'cactus'], ['fungi', 'fungus'],
+];
+
+/** Possible singulars of a key. Over-generates: only forms that name a known answer ever matter. */
+function singulars(key: string): string[] {
+  const out: string[] = [];
+  const swap = (end: string, by: string) => {
+    if (key.endsWith(end)) out.push(key.slice(0, -end.length) + by);
+  };
+  if (/[^s]s$/.test(key)) out.push(key.slice(0, -1));
+  swap('ies', 'y');
+  swap('ves', 'f');
+  swap('ves', 'fe');
+  if (/(?:s|x|z|ch|sh|o)es$/.test(key)) out.push(key.slice(0, -2));
+  if (/(?:zz|ss)es$/.test(key)) out.push(key.slice(0, -3)); // quizzes, gasses
+  for (const [plural, single] of IRREGULAR) swap(plural, single);
+  return out.filter((s) => s.length >= 3);
+}
+
+/** Optimal string alignment distance (adjacent swaps cost 1); anything above `max` returns max + 1. */
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let before: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      let d = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, before[j - 2]! + 1);
+      row.push(d);
+    }
+    before = prev;
+    prev = row;
+  }
+  return Math.min(prev[b.length]!, max + 1);
+}
+
+/** True when `typed` is `key` with one letter doubled. */
+const isStutter = (typed: string, key: string): boolean =>
+  [...typed].some((c, i) => c === typed[i + 1] && typed.slice(0, i) + typed.slice(i + 1) === key);
+
+/** Edit distance from a typed form to a known key if it is a believable typo, else Infinity. */
+function typoDistance(typed: string, key: string): number {
+  const max = typed.length < 5 ? 0 : typed.length < 9 ? 1 : 2;
+  if (!max) return Infinity;
+  // Numbers are never typos of each other.
+  if (typed.replace(/\D/g, '') !== key.replace(/\D/g, '')) return Infinity;
+  // Short words are too close to other words ("beard" / "bear"): only a doubled letter passes.
+  if (key.length <= 4 && !isStutter(typed, key)) return Infinity;
+  // Mid-length words rarely lose their first letter to a typo ("mango" / "tango").
+  if (typed.length < 9 && typed[0] !== key[0] && !(typed[0] === key[1] && typed[1] === key[0])) return Infinity;
+  const d = distance(typed, key, max);
+  return d <= max ? d : Infinity;
+}
+
+/** `used` holds the canonical answers already landed in this dive. */
+export function grade(prompt: Prompt, typed: string, used: readonly string[]): Grade {
+  const input = normalise(typed);
+  if (!input) return { kind: 'unknown' };
+
+  const keys = new Map<string, Answer>();
+  for (const answer of prompt.answers) {
+    for (const name of [answer.text, ...answer.aliases]) keys.set(normalise(name), answer);
+  }
+
+  const forms = [input, ...singulars(input)];
+  let answer = forms.map((f) => keys.get(f)).find((a) => a !== undefined);
+  // The reverse direction: the bank holds a plural and the singular was typed.
+  answer ??= [...keys].find(([key]) => singulars(key).includes(input))?.[1];
+
+  let corrected = false;
+  if (!answer) {
+    let best = Infinity;
+    const closest = new Set<Answer>();
+    for (const [key, candidate] of keys) {
+      const d = Math.min(...forms.map((f) => typoDistance(f, key)));
+      if (d < best) {
+        best = d;
+        closest.clear();
+      }
+      if (d === best && d !== Infinity) closest.add(candidate);
+    }
+    if (closest.size !== 1) return { kind: 'unknown' };
+    [answer] = closest;
+    corrected = true;
+  }
+
+  const landed = normalise(answer!.text);
+  if (used.some((u) => normalise(u) === landed)) return { kind: 'repeat', answer: answer! };
+  return { kind: 'hit', answer: answer!, corrected };
+}

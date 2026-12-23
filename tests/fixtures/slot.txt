@@ -1,0 +1,8 @@
+# fixture | Name a fixture.
+obvious: bababa; babade; babaki
+overfit: babalo; babamu; babara
+likely: babaso; babati; babave; badeba; badede; badeki; badelo; bademu; badera; badeso; badeti; badeve
+uncommon: bakiba; bakide; bakiki; bakilo; bakimu; bakira; bakiso; bakiti; bakive; baloba; balode; baloki; balolo; balomu; balora; baloso; baloti; balove; bamuba; bamude
+rare: bamuki; bamulo; bamumu; bamura; bamuso; bamuti; bamuve; baraba; barade; baraki; baralo; baramu; barara; baraso; barati; barave; basoba; basode; basoki; basolo
+strange: basomu; basora; basoso; basoti; basove; batiba; batide; batiki; batilo; batimu; batira; batiso
+longtail: batiti

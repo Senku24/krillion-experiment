@@ -5,15 +5,15 @@
   "type": "module",
   "description": "A daily descent. Seven questions a day. The less likely your answer, the deeper you sink.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run content && vite",
     "content": "node scripts/build-content.mjs",
     "build": "npm run content && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "check": "tsc --noEmit"
+    "test": "npm run content && vitest run",
+    "check": "npm run content && tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

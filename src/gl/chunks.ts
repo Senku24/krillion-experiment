@@ -64,17 +64,19 @@ float ign(vec2 px) { return fract(52.9829189 * fract(dot(px, vec2(.06711056, .00
 
 vec3 murk(vec3 dir) { return mix(uFogNear.rgb, uFogLow.rgb, smoothstep(.45, -.75, dir.y)); }
 
+// What light keeps of itself over a distance.
+vec3 keeps(float d) { return exp(-uAbsorb.rgb * uFogNear.w * d); }
+
 // Light the hero throws into the murk between the eye and distance d. Closed form of the single-scatter integral: no marching.
 vec3 airlight(vec3 dir, float d) {
   vec3 q = uCam.xyz - uHero.xyz;
   float b = dot(dir, q);
   float h = sqrt(max(dot(q, q) - b * b, uHeroTint.w * uHeroTint.w));
   float l = (atan((d + b) / h) - atan(b / h)) / h;
-  return uHeroTint.rgb * uHero.w * l * .055;
+  return uHeroTint.rgb * uHero.w * l * .05 * keeps(min(d, length(q)) * .6) * smoothstep(.02, .5, l);
 }
 
-// What a point keeps of its own light on the way to the eye, and what the murk adds.
-vec3 keeps(float d) { return exp(-uAbsorb.rgb * uFogNear.w * d); }
+// Lit colour at p as the eye receives it, murk included.
 vec4 veil(vec3 color, float alpha, vec3 p) {
   vec3 ray = p - uCam.xyz;
   float d = length(ray);
