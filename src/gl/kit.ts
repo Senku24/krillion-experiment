@@ -127,8 +127,7 @@ vec3 bumped(vec3 p, vec3 n, float h) {
 void main() {
   vec3 v = normalize(uCam.xyz - vPos);
   vec3 n = normalize(vNormal);
-  if (!gl_FrontFacing) n = -n;
-  if (dot(n, v) < 0.) n = normalize(n - v * dot(n, v) * 1.02);
+  if (dot(n, v) < 0.) n = -n; // a shape may be wound either way
   Skin s = Skin(vec3(.02), vec3(0.), 1., 1., 3., .4, 0., 0., 0.);
   skin(s, vUV, vLocal, n, v, vId);
   if (s.alpha <= .002) discard;

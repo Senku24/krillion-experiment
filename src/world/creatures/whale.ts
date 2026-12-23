@@ -32,10 +32,10 @@ vec3 shape(vec2 q, float id) {
 void skin(inout Skin s, vec2 q, vec3 p, vec3 n, vec3 v, float id) {
   float a = q.y * TAU, up = sin(a), side = abs(cos(a));
   float belly = smoothstep(-.15, -.75, up);
-  float pleat = belly * smoothstep(.52, .3, q.x) * (.5 + .5 * sin(a * 58.));
+  float pleat = belly * smoothstep(.52, .3, q.x) * smoothstep(.2, .9, sin(a * 46.));
   float mottle = fbm(vec3(q.x * 15., cos(a) * 3., sin(a) * 3.));
-  s.base = mix(vec3(.018, .03, .065), vec3(.09, .12, .19), belly * .7) * (.5 + mottle);
-  s.bump = pleat * .02 + mottle * .02;
+  s.base = mix(vec3(.018, .03, .065), vec3(.09, .12, .19), belly * .7) * (.5 + mottle) * (1. - .75 * pleat);
+  s.bump = mottle * .03;
   // lamps along the flank, lit in a slow wave from head to tail
   vec2 g = vec2(q.x * 64., (up + .22) * 13.);
   vec2 cell = floor(g), f = fract(g) - .5;

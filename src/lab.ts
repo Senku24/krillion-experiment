@@ -1,21 +1,25 @@
-/** Development bench: `/lab.html?km=700&show=blossom&t=6&speed=0`. Not part of the build. */
-import { Stage } from './world/stage';
+/**
+ * Development bench, not part of the build.
+ * /lab.html?km=700&show=blossom&close=1&t=6&tension=.8&word=axolotl&tier=rare&at=2.4
+ */
+import { tier as tierOf, type TierId } from './game/types';
+import { Stage, type ResidentId } from './world/stage';
 
 const q = new URLSearchParams(location.search);
 const num = (k: string, d: number) => Number(q.get(k) ?? d);
-const stage = new Stage(document.querySelector('canvas')!);
-stage.resize(innerWidth * num('dpr', devicePixelRatio), innerHeight * num('dpr', devicePixelRatio));
-Object.assign(stage.view, { km: num('km', 0), speed: num('speed', 0.4), light: num('light', 1), tension: num('tension', 0) });
-const show = q.get('show');
-if (show) stage.resident = { id: show, fade: num('fade', 1), at: [num('x', 1.6), num('y', 1.2), num('z', -4)] };
+const stage = new Stage(document.querySelector('canvas')!, { quality: 'high', reduced: q.has('reduced'), bright: false, avatar: 'claude' }, { line() {}, twist() {}, land() {} });
+stage.resize(innerWidth, innerHeight, num('dpr', devicePixelRatio));
+stage.complete();
+stage.hover(num('km', 0), true);
+stage.setTension(num('tension', 0));
+const show = q.get('show') as ResidentId | null;
+if (show) stage.invite(show, q.has('close'));
 const until = num('t', 0);
 if (until) {
-  // Software rendering is slow: draw only the last frames, but let the clocks run.
-  const steps = 12;
-  for (let i = 0; i < steps; i++) stage.render(until / steps);
+  // Software rendering is slow, so only a few of the frames are drawn, each a long step.
+  const run = (seconds: number, step: number) => { for (let i = 0; i < seconds / step; i++) stage.render(step); };
+  run(until, until / 14);
+  const word = q.get('word'), id = (q.get('tier') ?? 'rare') as TierId;
+  if (word) { void stage.drop(word, id, tierOf(id).points, num('km', 0)); run(num('at', 2), 0.1); }
   document.title = 'ready';
-} else {
-  let last = performance.now();
-  const loop = (now: number) => { stage.render(Math.min(0.05, (now - last) / 1000)); last = now; requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
-}
+} else stage.start();

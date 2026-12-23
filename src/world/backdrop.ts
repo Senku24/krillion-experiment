@@ -65,7 +65,7 @@ void main() {
     }
     // Weights: the core is below, and it is hot
     float core = uA.w * exp(-(dir.y + 1.) * (dir.y + 1.) * 5.);
-    deep += vec3(.30, .022, .006) * core * (.12 + pow(ridge(vec3(p.xz * .8, p.y * .35 - T * .05)), 3.) * 2.);
+    deep += vec3(.17, .012, .004) * core * (.06 + pow(ridge(vec3(p.xz * .8, p.y * .35 - T * .05)), 3.) * 2.);
     if (over > 0.) {
       vec3 at = uCam.xyz + dir * d;
       vec3 n = waveNormal(at.xz, d);

@@ -30,17 +30,17 @@ void skin(inout vec3 light, inout float alpha, vec3 p, vec3 n, vec3 v, float ins
   float heart = exp(-dot(p.xy, p.xy) * 2.2);
   float face = sat(dot(n, v));
   float grain = fbm2(p * 7. + vec3(0., 0., uGo * .4));
-  vec3 hot = uHeroTint.rgb * (1.1 + 2.6 * heart) * (.72 + .5 * grain);
-  hot += vec3(1., .82, .6) * heart * heart * 2.2;
+  vec3 hot = uHeroTint.rgb * (.62 + .75 * heart) * (.72 + .5 * grain);
+  hot += vec3(1., .72, .45) * heart * heart * .5;
   hot *= mix(.35, 1., face);
-  hot += uHeroTint.rgb * pow(1. - face, 3.) * 1.4;
+  hot += uHeroTint.rgb * pow(1. - face, 3.) * .5;
   light = hot * uA.x;
 }`,
       halo: /* glsl */ `
 vec3 halo(float d, vec2 q) {
   float r2 = dot(q, q);
   float breathe = 1. + .12 * sin(uGo * 1.7);
-  return uHeroTint.rgb * uA.x * breathe * (exp(-d * 9.) * .7 + exp(-d * 2.6) * .22 + .035 / (.12 + r2) - .0035);
+  return uHeroTint.rgb * uA.x * breathe * (exp(-d * 9.) * .3 + exp(-d * 2.6) * .13 + .022 / (.12 + r2) - .0025);
 }`,
     });
     this.sparks = motes(device, {

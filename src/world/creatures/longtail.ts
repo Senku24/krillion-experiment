@@ -26,14 +26,13 @@ vec3 shape(vec2 q, float id) {
     skin: /* glsl */ `
 void skin(inout Skin s, vec2 q, vec3 p, vec3 n, vec3 v, float id) {
   float w = p.y - uA.x, a = q.y * TAU;
-  float scale = sin(w * 8.) * sin(a * 7. + floor(w * 2.55) * 1.7);
   float rough = fbm2(vec3(w * 1.4, a * 2., 3.));
-  s.base = vec3(.022, .021, .026) * (.6 + rough);
-  s.bump = scale * .035 + rough * .05;
+  s.base = vec3(.012, .012, .015) * (.5 + rough);
+  s.bump = rough * .05;
   // pale discs along one flank, like ports in a hull
   float port = smoothstep(.42, .3, length(vec2(fract(w * .42) - .5, (mod(a + 1.2, TAU) - 1.2) * .55)) * 1.6);
-  s.glow = uRim.rgb * port * .05 * (.4 + .6 * sin(T * .7 + floor(w * .42) * 2.));
-  s.rim = .75; s.edge = 3.6; s.wet = .5;
+  s.glow = uRim.rgb * port * .09 * (.4 + .6 * sin(T * .7 + floor(w * .42) * 2.));
+  s.rim = .2; s.edge = 4.5; s.wet = .08;
 }`,
   });
 }
@@ -104,14 +103,14 @@ void skin(inout Skin s, vec2 q, vec3 p, vec3 n, vec3 v, float id) {
   float crack = smoothstep(.93, .985, ridge(p * 1.7 + 11.)) * smoothstep(.35, .6, wear);
   float hole = smoothstep(.012, -.012, min(eyeHole(p.xy), smile(p.xy)));
   float lipShade = exp(-max(min(eyeHole(p.xy), smile(p.xy)), 0.) * 16.);
-  vec3 ivory = mix(vec3(.52, .46, .38), vec3(.74, .69, .6), wear) * (.82 + .25 * fine);
+  vec3 ivory = mix(vec3(.24, .23, .21), vec3(.42, .41, .38), wear) * (.82 + .25 * fine);
   s.base = ivory * (1. - .5 * lipShade) * (1. - crack * .8);
   s.base = mix(s.base, vec3(.0), hole);
   s.bump = (fine * .006 - crack * .02) * (1. - hole);
   // something looks out through the holes
   float d = length(vec2(abs(p.x) - .31, p.y - .2) - vec2(sign(p.x) * uLook.x, uLook.y) * .02);
   s.glow = vec3(1., .3, .1) * exp(-d * d * 900.) * 1.7 * uA.x * step(0., p.y);
-  s.rim = .35 * (1. - hole); s.edge = 4.; s.wet = .12 * (1. - hole);
+  s.rim = .12 * (1. - hole); s.edge = 4.; s.wet = .1 * (1. - hole);
 }`,
   });
   return {

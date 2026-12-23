@@ -48,10 +48,11 @@ vec4 ink(float s, float id, vec3 p) {
       block: /* glsl */ `
 void block(float id, out vec3 c, out vec3 h, out float turn) {
   vec3 r = hash3(id * 3. + 1.);
-  float a = (id + r.x) * 2.39996, d = 9.5 + 25. * r.y;
   h = vec3(1.1 + 1.7 * r.z, 5. + 11. * hash(id + 50.), .8 + 1.2 * r.x);
   float y = mod(hash(id + 9.) * 64. + uA.x, 64.) - 32.;
-  c = vec3(cos(a) * d, y, sin(a) * d - 13.);
+  // two flanks and a far wall, with the lane between them left open
+  float side = mod(id, 2.) * 2. - 1.;
+  c = id < 44. ? vec3(side * (12. + 12. * r.y), y, 2. - 26. * r.z) : vec3((r.y - .5) * 64., y, -27. - 16. * r.z);
   turn = floor(hash(id + 4.) * 4.) * .39;
 }`,
       skin: /* glsl */ `
@@ -63,7 +64,7 @@ void skin(inout vec3 lit, vec2 f, vec3 p, vec3 n, float id, vec3 size) {
   // spines of different heights on each shelf, and the shelf itself
   float book = step(q.y, .55 + .35 * h) * step(.08, q.x) * side;
   float shelf = step(.93, q.y) * side;
-  lit *= .35 + 1.5 * book * (.35 + h) + shelf * 1.3;
+  lit *= .12 + .8 * book * (.35 + h) + shelf * .7;
   vec2 b = floor(f / vec2(1.36, 1.56)), bq = fract(f / vec2(1.36, 1.56));
   float lamp = step(.972, hash(dot(b, vec2(7., 57.)) + id * 31.)) * side;
   float pane = smoothstep(.03, .08, min(min(bq.x, 1. - bq.x), min(bq.y, 1. - bq.y)));

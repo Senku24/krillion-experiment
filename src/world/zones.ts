@@ -26,12 +26,12 @@ const MOODS: readonly Mood[] = [
   { fogNear: [0.011, 0.0171, 0.0121], density: 0.8, fogLow: [0.0028, 0.0044, 0.0033], wisp: 1.1, absorb: [0.05, 0.04, 0.052], ambient: 1.1,
     key: [0.8, 1, 0.75], keyPower: 0.4, keyWrap: 0.3, rim: [0.65, 0.95, 0.75], rimPower: 0.5,
     exposure: 1.25, bloom: 0.1, shafts: 0.65, shadow: [0.48, 0.53, 0.46], light: [0.54, 0.51, 0.44], saturation: 0.82 },
-  { fogNear: [0.0088, 0.0066, 0.0242], density: 0.42, fogLow: [0.0028, 0.0017, 0.0099], wisp: 1.4, absorb: [0.05, 0.055, 0.034], ambient: 1.2,
+  { fogNear: [0.0036, 0.003, 0.0125], density: 0.42, fogLow: [0.0012, 0.0009, 0.005], wisp: 1.4, absorb: [0.05, 0.055, 0.034], ambient: 1.2,
     key: [0.65, 0.6, 1], keyPower: 0.5, keyWrap: 0.5, rim: [0.7, 0.6, 1], rimPower: 0.75,
     exposure: 1.3, bloom: 0.14, shafts: 0.5, shadow: [0.49, 0.45, 0.6], light: [0.53, 0.49, 0.5], saturation: 1.12 },
-  { fogNear: [0.0187, 0.0028, 0.0033], density: 0.85, fogLow: [0.0413, 0.005, 0.0022], wisp: 1.5, absorb: [0.03, 0.062, 0.066], ambient: 1,
+  { fogNear: [0.0055, 0.0009, 0.0014], density: 0.7, fogLow: [0.0125, 0.0014, 0.0008], wisp: 1.5, absorb: [0.03, 0.062, 0.066], ambient: 1,
     key: [1, 0.32, 0.22], keyPower: 0.55, keyWrap: 0.2, rim: [1, 0.28, 0.2], rimPower: 0.8,
-    exposure: 1.2, bloom: 0.13, shafts: 0.7, shadow: [0.58, 0.43, 0.42], light: [0.55, 0.48, 0.44], saturation: 1.05 },
+    exposure: 1.1, bloom: 0.09, shafts: 0.5, shadow: [0.53, 0.47, 0.47], light: [0.54, 0.49, 0.46], saturation: 0.95 },
 ];
 
 /** Where each zone is fully itself, in km. */
