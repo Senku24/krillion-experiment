@@ -462,6 +462,7 @@ export class App implements SheetHost {
     if (this.screen === 'end') this.world.aim(wide ? 0.72 : 0.5, wide ? 0.62 : 0.37);
     else if (this.screen === 'fall') this.world.aim(0.5, 0.5);
     else if (this.screen === 'landing') this.world.aim(wide ? 0.7 : 0.5, this.state.marks.at(-1)?.tier === 'longtail' ? (wide ? 0.62 : 0.36) : wide ? 0.45 : 0.2);
+    else if (this.screen === 'title') this.world.aim(wide ? 0.74 : 0.5, 0.4);
     else this.world.aim(0.5, (top + height * (height < 480 ? 0.24 : 0.4)) / full);
     this.gaze();
   }

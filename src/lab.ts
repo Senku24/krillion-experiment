@@ -11,6 +11,7 @@ const stage = new Stage(document.querySelector('canvas')!, { quality: 'high', re
 stage.resize(innerWidth, innerHeight, num('dpr', devicePixelRatio));
 stage.complete();
 stage.hover(num('km', 0), true);
+if (q.has('ax')) stage.aim(num('ax', 0.5), num('ay', 0.42));
 stage.setTension(num('tension', 0));
 if (q.has('fallen')) stage.fallen = num('fallen', 0);
 const show = q.get('show') as ResidentId | null;

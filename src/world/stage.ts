@@ -366,7 +366,7 @@ export class Stage {
     this.eye[0] = Math.sin(t * 0.13) * 0.35 * sway;
     this.eye[1] = lerp(tall ? 0.9 : 0.35, 1.1, under) + (Math.sin(t * 0.21) * 0.12 + this.fast * 0.9) * sway;
     this.eye[2] = 9 - beat * 0.12;
-    const pitch = lerp(tall ? -0.12 : 0.055, 0.115, under) + (this.fast * 0.03 + Math.sin(t * 47) * shake);
+    const pitch = lerp(tall ? -0.03 : 0.055, 0.115, under) + (this.fast * 0.03 + Math.sin(t * 47) * shake);
     mat4.view(frame.view, this.eye, Math.sin(t * 0.11) * 0.02 * sway + Math.sin(t * 53) * shake, pitch, Math.sin(t * 0.17) * 0.008 * sway);
     mat4.perspective(this.proj, fov, aspect, 0.1, 160);
     mat4.multiply(frame.viewProj, this.proj, frame.view);
@@ -422,7 +422,7 @@ export class Stage {
     switch (g.id) {
       case 'blossom':
         // tipped towards us, so the knot on the crown reads
-        at = g.close ? [0, tall ? 2.6 : 2.2, -3] : [x, (tall ? 3.4 : 1.7) + (1 - come) * -2.5, -4];
+        at = g.close ? [0, tall ? 2.5 : 2.2, tall ? -5 : -3] : [x, (tall ? 3.4 : 1.7) + (1 - come) * -2.5, -4];
         pitch = 0.82; roll += -g.side * 0.3; size = g.close ? 2.3 : 2;
         yaw = t * 0.06;
         break;
